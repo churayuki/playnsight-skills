@@ -1,0 +1,115 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>足元チェック | Playnsight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#162e32;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}button,.load{cursor:pointer;font:inherit;font-weight:600;color:inherit;border:1px solid #d6e0df;border-radius:9px;background:#fff;padding:9px 14px;white-space:nowrap}button:hover,.load:hover{background:#edf5f2}button:disabled{opacity:.4;cursor:default}button:focus-visible,.load:focus-within{outline:3px solid #20a3ae;outline-offset:2px}
+.wrap{width:min(1200px,95vw);margin:auto}header{background:#102f33;color:white}.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grow{flex:1}.top{height:62px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:720;gap:9px}.top small{color:#bcd1d1;font-size:13px}.top .load{background:transparent;color:white;border:1px solid #517173;font-size:13px}#save{background:#cefb74;color:#142d28;border:0;padding:11px 17px}#save:hover{background:#b8ec57}
+h1{font-size:25px;margin:0;letter-spacing:-.6px}h2{font-size:16px;margin:0}p{margin:0}.info{padding:22px 0 16px}.info p{margin-top:4px;color:#466367}.number{font:600 14px ui-monospace,monospace;color:#14736b}main{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:18px;align-items:start}.panel,aside{background:white;border:1px solid #dce5e3;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #1c353905}
+.pad{padding:14px 17px}.label{background:#e3f4ef;color:#096a59;font-weight:650;font-size:12px;border-radius:5px;padding:4px 8px}.reason{font-size:13px;color:#637579}#stage{aspect-ratio:16/9;position:relative;overflow:hidden;background:#102f33;touch-action:manipulation;cursor:crosshair;user-select:none}#still,video{position:absolute;display:block;max-width:none;pointer-events:none}#stage img{image-rendering:auto}video{inset:0;width:100%;height:100%;background:#07181a}#stage.movie{cursor:pointer}#stage.movie .pin,#stage.nopin .pin,.movie #still,video[hidden],[hidden]{display:none!important}
+.pin{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:27px;height:27px;border:3px solid currentColor;border-radius:50%;box-shadow:0 0 0 1.5px #122025,inset 0 0 0 1px #122025,0 1px 5px #0005;color:#ffe33f}.pin:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:100%;background:currentColor;box-shadow:0 0 0 1px #102f33}.fixed{color:#61f2ff}.faint{opacity:.63;border-width:2px;border-style:dashed}.tag{position:absolute;left:14px;top:14px;font:600 12px/1.5 ui-monospace,monospace;color:white;background:#0b202acd;border-radius:6px;padding:5px 9px;pointer-events:none}.actions{padding:11px 15px;gap:6px;border-bottom:1px solid #e5ecea}.actions button{font-size:13px;padding:8px 11px}.legend{display:flex;align-items:center;gap:6px;color:#39565a;font-size:12px;margin-left:6px}.legend i{width:12px;height:12px;border-radius:100%;background:#ffe33f;border:1px solid #6f641a}.legend i.blue{background:#61f2ff;border-color:#09787a}.bottom{gap:8px}#next{background:#0d675f;border-color:#0d675f;color:white}#next:hover{background:#0a554e}#undo,#unknown{font-weight:500;color:#466367;font-size:13px;border:none;padding:8px}#unknown[aria-pressed=true]{color:#924e14;background:#fff0db}
+aside>.line{border-bottom:1px solid #ecf0ee}#list{padding:7px;display:grid;gap:2px}#list button{padding:7px;display:flex;align-items:center;gap:11px;text-align:left;border-color:transparent;min-width:0}#list .active{background:#e8f6f1;border-color:#4aa690}#list canvas{border-radius:5px;width:88px;height:50px;object-fit:cover}#list small{display:block;font-size:12px;font-weight:450;color:#627579;margin-top:2px}#list b{margin-left:auto;color:#14736b;font-size:11px}.note{color:#637579;font-size:12px;margin:12px 0 24px}#status{color:#10675d;font-weight:600}#status.error{color:#ab3d24}.tiny{color:#64787a;font-size:12px}#count{font-size:13px;color:#caff85}footer{padding:12px 0}
+@media(max-width:980px){main{grid-template-columns:1fr}#list{grid-template-columns:repeat(2,minmax(0,1fr))}.top small{display:none}.pad{padding:12px}.info{padding:16px 0}.note{margin:8px 0}}
+@media(max-width:620px){body{font-size:13px}.brand{font-size:16px;gap:4px}.brand svg{width:21px}.top{gap:6px;height:54px}.top .load,#save{font-size:12px;padding:8px}#count,.legend,.tiny{display:none}h1{font-size:21px}.line{gap:6px}.reason{font-size:12px}#list button{display:grid;gap:3px;position:relative}#list canvas{width:100%;height:auto}#list b{position:absolute;right:10px;bottom:9px}#list small{font-size:11px}.actions{padding:8px}.actions button,.bottom button,#unknown,#undo{font-size:12px;padding:7px 8px}.tag{font-size:10px;left:6px;top:6px}.pin{width:22px;height:22px}.pad{padding:10px}.bottom .grow{display:none}.bottom{justify-content:space-between}}
+@media(min-width:981px) and (max-height:840px){.wrap{width:min(95vw,max(960px,calc(177.78vh - 200px)))}.top{height:52px}.info{padding:12px 0}h1{font-size:22px}.pad{padding:10px 13px}.actions{padding:8px 12px}#list button{padding:5px}#list canvas{width:78px;height:44px}footer{padding:7px 0}.note{margin-top:5px}}
+</style>
+<header><div class="wrap top line"><div class="brand line"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#cefb74"/><path d="M1 14Q15 17 18 1M14 31Q17 15 31 18" stroke="#102f33" stroke-width="2" fill="none"/></svg>Playnsight</div><small id="match"></small><span class="grow"></span><span id="count"></span><button class="load" id="load">読込</button><input type="file" id="file" accept=".json" hidden><button id="save">↓ 修正JSONを保存</button></div></header>
+<div class="wrap"><div class="info"><div class="line"><h1>足元チェック</h1><span class="label" id="total"></span></div>
+<p>黄色の印がずれたときだけ、接地している靴の真下をクリック。両足が着いていればその中間を指定してください。</p></div>
+<main><section class="panel"><div class="line pad"><span id="ordinal" class="number"></span><h2 id="who"></h2><span id="side" class="label"></span><span class="grow"></span><span class="reason" id="reason"></span></div>
+<div id="stage"><img id="still" alt="打点の原本フレーム" draggable="false"><video id="movie" muted playsinline hidden></video><span id="pred" class="pin"></span><span id="fix" class="pin fixed" hidden></span><span class="tag" id="time"></span></div>
+<div class="line actions"><button id="play">▶ 前後を再生</button><button id="zoom">全景</button><button id="hide">印を隠す</button><span class="grow"></span><span class="legend"><i></i>推定</span><span class="legend"><i class="blue"></i>修正</span></div>
+<div class="line pad bottom"><button id="undo">↶ 元に戻す</button><button id="unknown">足元が見えない</button><span class="grow"></span><button id="prev">← 前へ</button><button id="next">次へ →</button></div></section>
+<aside><div class="line pad"><h2>確認候補</h2><span class="grow"></span><span class="tiny">手前・奥から抽出</span></div><div id="list"></div></aside></main>
+<footer><div id="status" role="status"></div><p class="note">正しければそのまま次へ。判断が難しい場面は飛ばせます。左右キーで移動、スペースで再生。修正した場面と「足元が見えない」のみ保存します。</p></footer></div>
+<script>
+'use strict';
+const d=/*DATA*/, rows=d.rows, [W,H]=d.size, $=id=>document.getElementById(id), stage=$('stage'), movie=$('movie'), still=$('still'), key='playnsight.feet.'+d.source;
+let edits={}, index=0, wide=false, ready=false;
+const row=()=>rows[index], text=(id,t)=>$(id).textContent=t;
+function status(t,err=false){text('status',t);$('status').classList.toggle('error',err)}
+function project(x,y){const h=d.H.map(a=>a[0]*x*1280/W+a[1]*y*720/H+a[2]);return [h[0]/h[2],h[1]/h[2]]}
+function valid(r,p){
+ if(!Array.isArray(p)||p.length!==2||!p.every(Number.isInteger)||p[0]<0||p[0]>=W||p[1]<0||p[1]>=H)return false;
+ const [x,y]=project(...p);return Math.abs(x)<=10&&y*(r.side==='near'?1:-1)>0&&Math.abs(y)<=20;
+}
+function packet(){return {format:'feet-review-1',source:d.source,trial:d.trial,matchId:d.matchId,edits:rows.filter(r=>edits[r.id]).map(r=>({id:r.id,ptsUs:r.ptsUs,...edits[r.id]}))}}
+function parse(obj){
+ if(obj.format!==d.format||obj.source!==d.source||obj.trial!==d.trial||obj.matchId!==d.matchId||!Array.isArray(obj.edits))throw Error();
+ const result={};
+ for(const a of obj.edits){const r=rows.find(r=>r.id===a.id);if(!r||result[r.id]||r.ptsUs!==a.ptsUs)throw Error();
+ if(a.state==='hidden'&&a.xy===undefined)result[r.id]={state:'hidden'};
+ else if(a.state==='corrected'&&valid(r,a.xy))result[r.id]={state:'corrected',xy:a.xy};
+ else throw Error()}
+ return result
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(packet()));return '下書きを保存しました'}catch{return 'この環境では下書きが残りません。修正JSONを保存してください'}}
+function clock(us){const s=us/1e6;return [Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(Math.floor(us%1e6/1000)).padStart(3,'0')}
+function frame(){
+ if(wide)return [0,0,W,H];
+ const r=row(),p=edits[r.id]?.xy;
+ if(!p)return r.view;
+ const [l,t,w,h]=r.view;
+ if(p[0]>=l&&p[0]<l+w&&p[1]>=t&&p[1]<t+h)return r.view;
+ return [Math.max(0,Math.min(W-w,p[0]-w/2)),Math.max(0,Math.min(H-h,p[1]-h*.6)),w,h]
+}
+function pin(id,p){const [l,t,w,h]=frame(), el=$(id);el.hidden=!p||p[0]<l||p[0]>=l+w||p[1]<t||p[1]>=t+h;if(p){el.style.left=(p[0]-l)*100/w+'%';el.style.top=(p[1]-t)*100/h+'%'}}
+function markers(){
+ const r=row(),a=edits[r.id];pin('pred',r.xy);pin('fix',a?.xy);
+ $('pred').classList.toggle('faint',!!a);$('undo').disabled=!a;$('unknown').setAttribute('aria-pressed',a?.state==='hidden');
+ text('count','修正 '+Object.values(edits).filter(a=>a.xy).length+'件');
+ for(const [i,b] of Array.from($('list').children).entries()){
+ const x=rows[i],state=edits[x.id];b.classList.toggle('active',i===index);b.setAttribute('aria-current',i===index?'true':'false');b.lastChild.textContent=state?.xy?'修正済':state?'不明':''}
+}
+function layout(){
+ const [l,t,w,h]=frame();Object.assign(still.style,{width:W*100/w+'%',height:H*100/h+'%',left:-l*100/w+'%',top:-t*100/h+'%'});
+ text('zoom',w===W?'足元拡大':'全景');markers()
+}
+function showPin(on){stage.classList.toggle('nopin',!on);text('hide',on?'印を隠す':'印を表示')}
+function stop(){
+ movie.pause();movie.hidden=true;stage.classList.remove('movie');text('play','▶ 前後を再生');text('time',clock(row().ptsUs)+'　打点');
+}
+function select(i){
+ index=Math.min(rows.length-1,Math.max(0,i));const r=row();stop();movie.src=r.mp4;
+ wide=false;showPin(true);ready=false;still.onload=()=>{ready=true};still.src=r.jpg;
+ text('ordinal',String(index+1).padStart(2,'0')+' / '+rows.length);text('who','P'+r.point+' ・ '+r.shot+'打目　'+(d.names[r.player]||r.player));
+ text('side',r.side==='near'?'手前':'奥');text('reason',r.reason);$('prev').disabled=!index;
+ text('next',index===rows.length-1?'先頭へ ↻':'次へ →');status('');layout()
+}
+function setEdit(a){
+ stop();showPin(true);if(a)edits[row().id]=a;else delete edits[row().id];
+ status((a?.xy?'水色の印に修正しました。':a?'位置を不明にしました。':'推定位置に戻しました。')+persist());layout()
+}
+stage.onclick=e=>{
+ if(!movie.hidden){stop();return}
+ if(!ready)return;
+ const b=stage.getBoundingClientRect(),[l,t,w,h]=frame();
+ const p=[Math.floor(l+(e.clientX-b.left)*w/b.width),Math.floor(t+(e.clientY-b.top)*h/b.height)];
+ if(!valid(row(),p)){status('対象の選手側で、コート面の足元を選んでください。',true);return}
+ setEdit({state:'corrected',xy:p})
+};
+$('undo').onclick=()=>setEdit(null);$('unknown').onclick=()=>setEdit(edits[row().id]?.state==='hidden'?null:{state:'hidden'});
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select((index+1)%rows.length);
+$('zoom').onclick=()=>{stop();wide=!wide;layout()};$('hide').onclick=()=>{stop();showPin(stage.classList.contains('nopin'))};
+$('play').onclick=async()=>{
+ if(!movie.hidden){stop();return}
+ movie.hidden=false;stage.classList.add('movie');movie.currentTime=0;movie.playbackRate=.5;text('play','■ 打点に戻る');text('time','全景　0.5×');
+ try{await movie.play()}catch(e){if(e.name!=='AbortError'){stop();status('再生できません。打点画像で確認してください。',true)}}
+};movie.onended=stop;
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(packet(),null,1)],{type:'application/json'}));
+ a.download='足元修正-'+d.source+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);status('修正JSONをダウンロードしました。この会話に添付してください。')
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const obj=parse(JSON.parse(await e.target.files[0].text()));if(Object.keys(edits).length&&!confirm('現在の下書きを読み込んだ内容で置き換えますか？'))return;
+ edits=obj;select(index);status(persist())}catch{status('試合・版・修正内容が一致しません。下書きは変更していません。',true)}finally{e.target.value=''}};
+document.onkeydown=e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('play').click()}};
+text('match',d.title.replace(/^(....)(..)(..)-/,'$1.$2.$3　').replace('-vs','  vs '));text('total',d.counts.total+'打から '+rows.length+'場面');
+rows.forEach((r,i)=>{
+ const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),sm=document.createElement('small'),pic=new Image();
+ c.width=208;c.height=117;pic.onload=()=>{const g=c.getContext('2d'),[l,y,w,h]=r.view;g.drawImage(pic,l,y,w,h,0,0,208,117);g.beginPath();g.arc((r.xy[0]-l)*208/w,(r.xy[1]-y)*117/h,7,0,Math.PI*2);g.strokeStyle='#15211b';g.lineWidth=5;g.stroke();g.strokeStyle='#ffe33f';g.lineWidth=3;g.stroke()};pic.src=r.jpg;
+ t.textContent='P'+r.point+' ・ '+r.shot+'打目';sm.textContent=(r.side==='near'?'手前':'奥')+'　'+clock(r.ptsUs).slice(0,-4);t.append(sm);
+ b.append(c,t,document.createElement('b'));b.onclick=()=>select(i);$('list').append(b)
+});
+select(0);
+try{const saved=localStorage.getItem(key);if(saved){edits=parse(JSON.parse(saved));layout();status('下書きを復元しました。')}}catch{status('下書きを利用できません。修正JSONを保存してください。',true)}
+</script></html>

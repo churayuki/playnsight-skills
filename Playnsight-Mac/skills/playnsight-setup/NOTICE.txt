@@ -1,0 +1,53 @@
+Playnsight 動画解析スキルの利用条件（第1版・2026年12月30日）
+
+この条件は、この配布物に含まれるPlaynsightのスキルに適用されます。
+利用条件に同意のうえお使いください。Codexの利用には別途料金がかかる場合があります。
+
+1. 個人での利用と改変
+このスキルは個人で無料で使えます。自分で使うために複製・改変したり、Claudeなど他のAI向けに作り替えたりできます。
+
+2. 動画の公開・収益化
+自分で作成した試合動画は、スコアやPlaynsightのロゴが入ったままでも、YouTubeやSNSなどで公開・収益化できます。映像・音声などの権利を確認し、映っている方から公開・収益化に必要な同意を得てください。
+
+3. 再配布と販売
+Playnsightの事前の許可なく、ZIPや同梱のコード・指示文・素材の全部または一部を公開、再配布、販売することは禁止します。無料配布、改変版や他のAI向けに移植した版の配布も含みます。
+
+4. 商用サービスへの利用
+Playnsightの事前の許可なく、このスキルやその一部、改変版を使って有料の解析・編集を請け負ったり、商用の製品やサービスに組み込んだりすることは禁止します。ロゴやアプリ画面の他製品への転用にも許可が必要です。
+
+法令上認められる利用を制限するものではありません。第三者のソフトウェアには各提供元の利用条件が適用されます。
+
+スキルを紹介するときは、公式配布ページのリンクを共有してください。
+https://playnsight.pages.dev/video-skill/
+設定済みのフォルダには実行環境や試合のデータを含むため、共有しないでください。
+
+利用できる権利があり、映っている人の了解を得た動画を使ってください。
+AIが画像や音声をオンラインで処理する場合があります。
+解析結果は推定です。スコアや公開する映像・音声はご自身で確認してください。
+
+推奨モデルはGPT-6.3 Astra、推論強度はHigh（高）です。
+個人向けのChatGPTでは、有料のPlusまたはProで選べます。他のモデルでの解析精度は未検証です。
+解析を頼む前に、Codexの入力欄の下でモデルと推論強度を確認してください。
+
+初回に別途ダウンロードするソフトウェア
+
+以下は配布ZIPには含まれません。それぞれの配布元の利用条件が適用されます。
+取得URLとSHA-256はこのファイルと同じフォルダの scripts/arm64.lock と
+scripts/x86_64.lock に記載しています。関連ライブラリの条件も各配布物を参照してください。
+
+・Python 3.12.16（PSF License 等）／python-build-standalone 20261215
+  https://docs.python.org/3.12/license.html
+  https://github.com/astral-sh/python-build-standalone/releases/tag/20261215
+・Node.js 24.19.0（MIT 等。各依存物の条件も含む）
+  https://github.com/nodejs/node/blob/v24.19.0/LICENSE
+・FFmpeg / ffprobe 9.0.1（dfloresc/ffmpeg-macos-builds v9.0.1-1、GPL-2.0-or-later）
+  https://github.com/dfloresc/ffmpeg-macos-builds/releases/tag/v9.0.1-1
+  https://ffmpeg.org/legal.html
+  初期設定後は専用環境内の LICENSES/ と BUILDINFO.txt で各ライセンスと
+  ビルド構成を確認できます。上記配布元から対応するソースを入手できます。
+・NumPy 2.3.5（BSD 3-Clause 等）
+  https://numpy.org/doc/2.3/license.html
+・Pillow 12.1.1（MIT-CMU 等）
+  https://pillow.readthedocs.io/en/stable/about.html#license
+・qrcode 8.3.1（BSD 3-Clause）
+  https://github.com/lincolnloop/python-qrcode/blob/main/LICENSE

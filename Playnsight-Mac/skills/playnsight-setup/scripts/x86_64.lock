@@ -1,0 +1,6 @@
+python c6383b7e07bfda82bde259e716b1a66b57e794601bc883c4a60a14d5685fa995 https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz
+node d1b5e999db158c62fe8f7267a4476b035d8bd93b1a605bac24a3f0dd166e3316 https://nodejs.org/dist/v24.19.0/node-v24.19.0-darwin-x64.tar.gz
+ffmpeg 47b290c7b71c20b64bec4de65822b3a5d0cae4467f01e090ab68973484100f91 https://github.com/dfloresc/ffmpeg-macos-builds/releases/download/v9.0.1-1/ffmpeg-9.0.1-1-gpl-macos-x86_64.tar.xz
+numpy-2.3.5-cp312-cp312-macosx_10_13_x86_64.whl 74ae7b798248fe62021dbf3c914245ad45d1a6b0cb4a29ecb4b31d0bfbc4cc3e https://files.pythonhosted.org/packages/44/37/e669fe6cbb2b96c62f6bbedc6a81c0f3b7362f6a59230b23caa673a85721/numpy-2.3.5-cp312-cp312-macosx_10_13_x86_64.whl
+pillow-12.1.1-cp312-cp312-macosx_10_13_x86_64.whl ab323b787d6e18b3d91a72fc99b1a2c28651e4358749842b8f8dfacd28ef2052 https://files.pythonhosted.org/packages/07/d3/8df65da0d4df36b094351dce696f2989bec731d4f10e743b1c5f4da4d3bf/pillow-12.1.1-cp312-cp312-macosx_10_13_x86_64.whl
+qrcode-8.3.1-py3-none-any.whl 2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905 https://files.pythonhosted.org/packages/cb/3b/1d8a6af6db744ba52478a23957c081691a16276bd81543abf99635b64ad1/qrcode-8.3.1-py3-none-any.whl

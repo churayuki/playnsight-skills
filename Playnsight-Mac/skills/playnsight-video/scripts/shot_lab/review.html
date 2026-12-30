@@ -1,0 +1,282 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Playnsight ｜ ショット検証</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1821;color:#eaf2f5;font:15px system-ui;margin:auto;max-width:1360px;padding:24px}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}
+h1{font-size:24px;margin:4px 0}h2{font-size:19px;margin:0}small,p{color:#acc2cc;line-height:1.65}strong,b{color:#8ce7c6}
+button,select,.file{font:inherit;cursor:pointer;background:#203b4b;border:1px solid #3a5562;border-radius:9px;padding:9px 12px;color:inherit}
+button:hover,.file:hover{border-color:#8ce7c6}button.on,.accent{background:#8ce7c6;color:#082732;border-color:#8ce7c6;font-weight:bold}
+nav{margin:16px 0}main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(355px,34%)}aside,article{background:#112733;border-radius:14px;padding:16px}
+.media{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;align-items:center;margin:12px 0;background:#081319;position:relative;border-radius:8px;overflow:hidden}
+#long{cursor:default;border-radius:8px;background:#081319;margin:12px 0;max-height:55vh}
+#mode[hidden],#contextBox[hidden],.media[hidden]{display:none}
+#mode{margin-top:12px}#mode button{font-size:14px;padding:8px 12px}
+#mode small{margin-left:auto}#followNote{margin:6px 0}
+video,canvas{width:100%;display:block;cursor:crosshair}canvas{aspect-ratio:1}#bar{width:100%;accent-color:#87dcbc}
+#panel{min-width:0}#opts section{margin:11px 0 15px}#opts .line{justify-content:space-between;font-weight:600;margin-bottom:5px}#opts small{font-size:12px;font-weight:400}
+.choices{display:flex;gap:4px;flex-wrap:wrap}.choices button{font-size:14px;padding:8px 4px;flex:1 0 auto}
+#shortcuts button,#unknown,#unset{font-size:13px;padding:6px 9px}#shortcuts{margin-bottom:12px}
+#state{margin-bottom:4px;color:#8ce7c6;font-size:13px}#selection{font-size:19px}
+details{margin:14px 0}summary{cursor:pointer;color:#b5cfdb}#ok{margin-top:12px;width:100%}
+#court{margin:8px auto;position:relative;display:block;width:180px;height:224px;cursor:crosshair;background:#23516a;overflow:hidden}
+#court svg{width:100%;height:100%;pointer-events:none}#court.far{transform:scaleY(-1)}
+#dot{position:absolute;transform:translate(-50%,-50%);background:#fce169;width:10px;height:10px;border-radius:50%;outline:2px solid #141e25}
+#guide{font-size:14px}#guide p{margin:6px 0}
+#item{max-width:100%;flex:1}#msg{color:#fac780}#library{font-size:13px}#count{font-variant-numeric:tabular-nums}
+@media(max-width:920px){main{grid-template-columns:1fr}body{padding:12px}article,aside{padding:12px}}
+</style>
+<header><div><strong>PLAYNSIGHT　/　SHOT LAB</strong><h1>ショット検証</h1></div>
+<div class="line"><span id="count"></span><label class="file">読込<input id="upload" hidden type="file" accept=".json"></label><button id="export" class="accent">修正JSONを保存</button></div></header>
+<nav><select id="status"><option value="all">全打球</option><option value="check">優先確認</option><option value="other">未確認</option><option value="audit">抜き取り確認（候補非表示）</option><option value="done">確認済み</option><option value="middle">ラリー途中</option></select>
+<select id="side"><option value="">手前＋奥</option><option value="far">奥</option><option value="near">手前</option></select>
+<select id="kind"><option value="">全球種</option><option value="drive">ドライブボレー</option><option value="half">ハーフボレー</option></select><select id="bounceFilter"><option value="">全バウンド</option><option value="yes">あり</option><option value="no">なし</option><option value="immediate">直後</option><option value="unknown">不明</option></select><select id="item"></select></nav>
+<main><article><div class="line"><h2 id="desc"></h2><b id="pos"></b></div>
+<div id="mode" class="line" hidden>
+<button id="short" class="on">打点ループ</button><button id="follow">続きを見る　C</button>
+<small id="modeInfo"></small></div>
+<div id="contextBox" hidden><video id="long" muted playsinline preload="metadata"></video>
+<div class="line"><button id="replay">打点から再生</button><button id="opponent">相手の打点で停止</button><small id="followNote"></small></div></div>
+<div class="media"><video id="v" src="events.mp4" muted playsinline preload="auto"></video><canvas id="zoom" width="560" height="560"></canvas></div>
+<div class="line"><strong id="time"></strong><small id="frame"></small></div>
+<input type="range" id="bar" min="0"><div class="line">
+<button id="start">ループ再生</button><button id="prev">−1コマ</button><button id="next">＋1コマ</button><button id="hit">打点</button>
+<select id="rate"><option>0.125</option><option selected>0.25</option><option>0.5</option><option>1</option></select> 倍速</div>
+<p id="zoomNote">左の映像をクリックすると右の拡大位置が変わります。拡大映像をクリックすると元の位置に戻ります。元映像の時刻を表示しています。打点は推定です。</p>
+<div class="line"><button id="back">← 前の打球</button><button id="forward">次の打球 →</button><button id="clear">この確認を取り消す</button></div>
+<p>Space で再生・停止、← → でコマ送り、J / K で前後の打球、Enter で選択を確定します。</p>
+<p id="library"></p><p id="msg"></p></article>
+<aside id="panel"><div id="state"></div><h2 id="selection"></h2>
+<div id="opts"></div>
+<div id="shortcuts"><button id="drive">ドライブボレー</button> <button id="half">ハーフボレー</button></div>
+<details id="location"><summary>打球位置（任意）　<span id="where"></span></summary>
+<p>映像の左右に合わせて、打ったときの足元をクリックしてください。<br><b id="net"></b></p>
+<div id="court"><svg viewBox="0 0 180 224" preserveAspectRatio="none"><path stroke="#cae0e9" stroke-width="1.5" fill="none" d="M15 0V160H165V0M33.75 0V160M146.25 0V160M33.75 86H146.25M90 0V86M90 160v-4"/><path d="M0 2H180" stroke="white" stroke-width="4"/></svg><span id="dot" hidden></span></div>
+<button id="unset">位置を消す</button></details>
+<button id="unknown">すべて不明</button>
+<button id="ok" class="accent">確認して次へ　↵</button>
+<details id="guide"><summary>判定の目安</summary>
+<p>アプローチは打った後にネットへ前進し、前で次の球を待つショットです。短い球を拾いに出てすぐ戻る動きとは区別します。判断できない場合は種類だけ「不明」にできます。</p>
+<p>通常のストロークはスピンにまとめます。球際で面を合わせて返したストロークはスライス、振り上げた球はスピンです。ノーバウンドでも振り抜いたドライブボレーはスピン、コンパクトに合わせた球はボレーです。</p>
+<p>ハーフボレーはボレーと「直後」を選択。ワンバウンドスマッシュはスマッシュと「あり」を選びます。スライスアプローチはスライスとアプローチの両方を選べます。</p>
+<p>見えない項目は不明のまま確定できます。立ち位置は自動追跡との照合と位置別集計に使います。足元が見えない場合は未指定で構いません。</p></details>
+<small>確認後は「修正JSONを保存」で書き出してください。確認した打球のみ記録されます。</small></aside></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), v=$('v'), z=$('zoom'), ctx=z.getContext('2d');
+const key='lab-v2-'+data.source, ids=new Map(data.shots.map(a=>[a.id,a])), fields=Object.keys(data.fields);
+const blank=()=>({hand:null,stroke:null,kind:null,bounce:null,position:null});
+const recheck=new Set(data.recheck||[]);
+if(recheck.size)$('status').add(new Option('追加確認（候補非表示）','recheck'));
+const focusIds=new Set(data.focus||[]);
+if(focusIds.size)$('status').add(new Option(data.focusTitle||'抽出した打球（候補非表示）','focus'));
+const blind=()=>['audit','recheck','focus'].includes($('status').value);
+const validPos=p=>p===null||(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=1.6&&p[1]>=0&&p[1]<=1.4);
+function valid(obj){
+ if(obj?.version!==2||obj.source!==data.source||!obj.details||typeof obj.details!=='object'||Array.isArray(obj.details))return false;
+ return Object.entries(obj.details).every(([id,a])=>ids.has(id)&&a&&Object.keys(a).length===5&&validPos(a.position)&&
+  fields.every(k=>a[k]===null||(ids.get(id).shot===1?k==='stroke'&&a[k]==='serve':
+   typeof a[k]==='string'&&Object.hasOwn(data.fields[k][1],a[k]))))
+}
+let edits=Object.fromEntries(data.shots.filter(a=>a.origin==='review').map(a=>[a.id,a.attributes]));
+let list=[],r,choice,box,playing=false,touched=false;
+const patch=()=>({version:2,source:data.source,details:edits});
+try{const saved=JSON.parse(localStorage.getItem(key));if(valid(saved))edits={...edits,...saved.details}}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(patch()))}catch{$('msg').textContent='一時保存不可。JSONを保存してください。'}}
+const current=a=>edits[a.id]||a.predicted;
+function describe(a){
+ if(a.stroke==='serve')return 'サーブ';
+ const items=[data.fields.hand[1][a.hand],data.fields.stroke[1][a.stroke],
+  a.kind==='normal'?'':data.fields.kind[1][a.kind]];
+ if(a.stroke==='spin'&&a.bounce==='no')items[1]='ドライブボレー';
+ if(a.stroke==='volley'&&a.bounce==='immediate')items[1]='ハーフボレー';
+ return items.filter(Boolean).join(' ')||'判定困難'
+}
+function matches(a,code){
+ if(!code)return true;
+ if(code==='drive')return a.stroke==='spin'&&a.bounce==='no';
+ if(code==='half')return a.stroke==='volley'&&a.bounce==='immediate';
+ if(code==='s')return a.stroke==='serve';
+ if(code==='sm')return a.stroke==='smash';
+ if(code==='x')return !a.stroke||(!a.hand&&!['serve','smash'].includes(a.stroke));
+ const suffix=code.slice(1);
+ return a.hand===code[0]&&(Object.hasOwn(data.kinds,suffix)?a.kind===data.kinds[suffix]:a.stroke===data.strokes[suffix]);
+}
+const full=$('long'), media=document.querySelector('.media');
+let extended=false, windowSec, shortRate=Number($('rate').value), longRate=1;
+if(data.context)full.src='context.mp4';
+function active(){return extended?full:v}
+function fps(){return extended?data.context.fps:data.fps}
+function bounds(){
+ if(extended)return [Math.max(0,Math.floor(windowSec.start*fps())),Math.ceil(windowSec.end*fps())];
+ return [r.start,r.stop]
+}
+function hitFrame(){return extended?Math.round(r.time*fps()):r.hit}
+function switchMode(on){
+ if(!r||on&&(!data.context||$('follow').disabled))return;
+ play(false);extended=on;
+ windowSec=data.context?.bounds[r.id];
+ $('mode').hidden=!windowSec;media.hidden=on;$('zoomNote').hidden=on;$('contextBox').hidden=!on;
+ $('short').classList.toggle('on',!on);$('follow').classList.toggle('on',on);
+ $('modeInfo').textContent=(on?'ポイント終了まで ・ ':'打点前後 ・ ')+Number(fps().toFixed(2))+'fps';
+ $('rate').value=String(on?longRate:shortRate);
+ active().playbackRate=Number($('rate').value);
+ if(on){
+  const next=windowSec.following;
+  $('opponent').hidden=next==null;
+  $('followNote').textContent=next==null?'ポイントの最終打です':'相手の打点は約 '+(next-r.time).toFixed(2)+' 秒後';
+ }
+ const [a,b]=bounds();
+ $('bar').min=a;$('bar').max=b-1;
+ seek(a);play(true)
+}
+function draw(){
+ const video=active();
+ if(!r||video.readyState<2)return;
+ const [a,b]=bounds();
+ const i=Math.max(a,Math.min(b-1,Math.floor(video.currentTime*fps()+.0001)));
+ $('bar').value=i;
+ if(extended){
+  const delta=i/fps()-r.time;
+  $('time').textContent='原本 '+(i/fps()).toFixed(3)+' 秒';
+  $('frame').textContent='打点から '+(delta>=0?'+':'')+delta.toFixed(2)+' 秒';
+  return
+ }
+ const [x,y,size]=box;
+ ctx.drawImage(v,x,y,size,size,0,0,560,560);
+ $('time').textContent='原本 '+(r.stamps||data.stamps)[i].toFixed(3)+' 秒';
+ $('frame').textContent=(i-r.hit>=0?'+':'')+(i-r.hit)+' コマ　/　'+(r.stop-r.start)+' 枚';
+}
+function seek(i){
+ const [a,b]=bounds(),frame=Math.max(a,Math.min(b-1,i));
+ $('bar').value=frame;active().currentTime=(frame+.25)/fps()
+}
+function play(on){
+ const video=active();
+ if(on&&extended&&video.currentTime>=windowSec.end-1/fps())seek(bounds()[0]);
+ playing=on;
+ $('start').textContent=on?'停止':extended?'再生':'ループ再生';
+ if(on)video.play().catch(e=>{if(e.name!=='AbortError'&&video===active())play(false)});
+ else video.pause()
+}
+function tick(){
+ const video=active();
+ if(r&&playing&&!video.seeking&&video.readyState>=2){
+  const [a,b]=bounds();
+  if(video.currentTime*fps()>=b||video.ended){
+   if(extended){play(false);seek(b-1)}
+   else{seek(a);if(video.paused)play(true)}
+  }else draw()
+ }
+ requestAnimationFrame(tick)
+}
+$('short').onclick=()=>switchMode(false);
+$('follow').onclick=()=>switchMode(true);
+$('replay').onclick=()=>switchMode(true);
+$('opponent').onclick=()=>{if(extended&&windowSec.following!=null){play(false);seek(Math.round(windowSec.following*fps()))}};
+full.onloadedmetadata=()=>{if(extended&&r)seek(bounds()[0])};
+full.onseeked=()=>{if(extended)draw()};
+full.onerror=()=>{if(extended)switchMode(false);$('follow').disabled=true;$('msg').textContent='続きの再生には同じフォルダの context.mp4 が必要です'};
+function setFields(values){
+ Object.assign(choice,values);touched=true;render();
+}
+function render(){
+ const serve=r.shot===1;
+ $('opts').replaceChildren();
+ $('shortcuts').hidden=serve;
+ $('ok').disabled=!touched;
+ $('selection').textContent=touched?describe(choice):'判定を選択';
+ for(const name of fields){
+  if(serve&&name!=='stroke')continue;
+  const [title,options]=data.fields[name];
+  const block=document.createElement('section'), heading=document.createElement('div');
+  heading.className='line';heading.textContent=title;
+  const hint=document.createElement('small');
+  if(!blind()){
+   const level={high:'高',medium:'中',low:'低',tentative:'要確認',unrated:'推定'};
+   hint.textContent=choice[name]!==r.predicted[name]?'変更':level[r.confidence[name]]||'未判定'
+  }
+  heading.append(hint);block.append(heading);
+  const group=document.createElement('div');group.className='choices';group.id='group-'+name;
+  for(const [value,text] of [...Object.entries(serve?{serve:'サーブ'}:options),[null,'不明']]){
+   const b=document.createElement('button');
+   b.value=value??'';b.textContent=text;b.onclick=()=>setFields({[name]:value});
+   const on=(touched||!blind())&&value===choice[name];
+   b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));group.append(b)
+  }
+  block.append(group);$('opts').append(block)
+ }
+ const pos=choice.position;
+ $('court').classList.toggle('far',r.side==='far');
+ $('dot').hidden=!pos;
+ if(pos){$('dot').style.left=(50+pos[0]*100/3.2)+'%';$('dot').style.top=(pos[1]*100/1.4)+'%'}
+ $('where').textContent=pos?'指定済み':'未指定';
+ $('net').textContent=r.side==='far'?'下がネット・奥側':'上がネット・手前側';
+}
+$('court').onclick=e=>{
+ if(!r)return;
+ const b=$('court').getBoundingClientRect();
+ const round=n=>Math.round(n*1000)/1000;
+ const x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
+ setFields({position:[round((x-.5)*3.2),round((r.side==='far'?1-y:y)*1.4)]})
+};
+$('unset').onclick=()=>setFields({position:null});
+$('unknown').onclick=()=>setFields(blank());
+$('drive').onclick=()=>setFields({stroke:'spin',bounce:'no',kind:choice.kind||'normal'});
+$('half').onclick=()=>setFields({stroke:'volley',bounce:'immediate',kind:choice.kind||'normal'});
+function show(id){
+ play(false);extended=false;$('contextBox').hidden=true;$('mode').hidden=true;r=ids.get(id);$('item').value=id;
+ $('panel').hidden=!r;document.querySelector('.media').style.visibility=r?'visible':'hidden';
+ if(!r){
+  $('desc').textContent=$('status').value==='focus'&&[...focusIds].every(k=>edits[k])?'重点確認が完了しました。修正JSONを保存してください。':'該当する打球はありません';
+  for(const k of ['pos','library','time','frame'])$(k).textContent='';
+  $('ok').disabled=true;return
+ }
+ const clip=r.video||'events.mp4';
+ if(v.getAttribute('src')!==clip){v.src=clip;v.load()}
+ box=r.crop;$('desc').textContent='P'+r.point+'　'+r.shot+'打目　'+(data.players[r.player]||r.player)+' / '+(r.side==='near'?'手前':'奥');
+ $('pos').textContent='第'+r.set+'セット　G'+r.game;
+ $('state').textContent=blind()?$('status').selectedOptions[0].textContent:edits[id]?'確認済み':r.priority?'優先確認':'未確認';
+ $('library').textContent=!blind()&&r.examples.length?'動きが近い確認事例（参考）　'+r.examples.map(e=>e.id+' '+data.labels[e.code]).join('　'):'';
+ choice=blind()?blank():{...current(r)};touched=!blind();
+ $('location').open=false;render();switchMode(false)
+}
+function refresh(id){
+ const s=$('status').value;
+ for(const k of ['kind','bounceFilter']){$(k).disabled=blind();if(blind())$(k).value=''}
+ list=data.shots.filter(a=>(!$('side').value||a.side===$('side').value)&&matches(current(a),$('kind').value)&&
+  (!$('bounceFilter').value||$('bounceFilter').value===(current(a).bounce||'unknown'))&&
+  ({all:true,check:a.priority&&!edits[a.id],other:!edits[a.id],audit:a.audit&&!edits[a.id],recheck:recheck.has(a.id)&&!edits[a.id],focus:focusIds.has(a.id)&&!edits[a.id],done:!!edits[a.id],middle:a.middle})[s]);
+ $('item').replaceChildren(...list.map((a,i)=>new Option((i+1)+'/'+list.length+'　'+(edits[a.id]?'✓ ':!blind()&&a.priority?'! ':'')+'P'+a.id+' '+(blind()?'':describe(current(a))),a.id)));
+ $('count').textContent='確認 '+Object.keys(edits).length+' / '+data.shots.length;
+ show(list.find(a=>a.id===id)?.id||list[0]?.id)
+}
+function move(d){if(r)show(list[(list.indexOf(r)+d+list.length)%list.length].id)}
+function step(d){if(r){play(false);seek(Number($('bar').value)+d)}}
+$('ok').onclick=()=>{
+ if(!r||!touched)return;
+ const next=list[list.indexOf(r)+1];edits[r.id]=choice;persist();refresh(next?.id||r.id)
+};
+$('clear').onclick=()=>{if(r){delete edits[r.id];persist();refresh(r.id)}};
+$('bar').oninput=()=>{if(r){play(false);seek(+$('bar').value)}};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('hit').onclick=()=>{if(r){play(false);seek(hitFrame())}};
+$('start').onclick=()=>{if(r)play(!playing)};$('back').onclick=()=>move(-1);$('forward').onclick=()=>move(1);
+v.onclick=e=>{if(!r)return;const size=box[2];box=[Math.max(0,Math.min(v.videoWidth-size,e.offsetX/v.clientWidth*v.videoWidth-size/2)),Math.max(0,Math.min(v.videoHeight-size,e.offsetY/v.clientHeight*v.videoHeight-size/2)),size];draw()};
+z.onclick=()=>{if(r){box=r.crop;draw()}};v.onseeked=()=>{if(!extended)draw()};v.onerror=()=>{$('msg').textContent='同じフォルダの events.mp4 を確認してください'};
+$('rate').onchange=()=>{
+ const rate=Number($('rate').value);
+ if(extended)longRate=rate;else shortRate=rate;
+ active().playbackRate=rate
+};
+$('item').onchange=()=>show($('item').value);for(const id of ['side','status','kind','bounceFilter'])$(id).onchange=()=>refresh();
+for(const [c,l] of Object.entries(data.labels))$('kind').add(new Option(l,c));
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(patch(),null,2)],{type:'application/json'}));a.download=key+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('upload').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!valid(obj))throw Error();if(Object.keys(edits).length&&!confirm('保存した内容で現在の確認を置き換えますか？'))return;edits=obj.details;persist();refresh()}catch{alert('試合・版・修正内容を確認してください')}finally{e.target.value=''}};
+document.onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key.toLowerCase()==='c'&&data.context&&r){e.preventDefault();switchMode(!extended);return}if(e.target.tagName==='SELECT'||e.target.tagName==='SUMMARY')return;const a={' ':'start',ArrowLeft:'prev',ArrowRight:'next',j:'back',k:'forward',Enter:'ok'}[e.key];if(a){e.preventDefault();$(a).click()}};
+v.onloadedmetadata=()=>{if(r&&!extended)seek(r.start)};
+function navigate(){
+ const hash=location.hash.slice(1)||(focusIds.size?'focus':'all');
+ $('side').value='';$('kind').value='';$('bounceFilter').value='';
+ $('status').value=(['check','audit','done'].includes(hash)||(hash==='recheck'&&recheck.size)||(hash==='focus'&&focusIds.size))?hash:'all';
+ refresh(hash)
+}
+$('rate').onchange();navigate();tick();window.onhashchange=navigate;
+</script></html>

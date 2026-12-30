@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playnsight 試合編集"
+  short_description: "確認済みの試合をカットし、スコア付きまたは本編のみのMP4を作る"
+  default_prompt: "$playnsight-edit で試合動画を作りたい。必要なものと手順を教えて。"

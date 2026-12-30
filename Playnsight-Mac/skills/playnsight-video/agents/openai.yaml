@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playnsight 動画解析"
+  short_description: "試合動画の解析、ポイント修正、全ショットとコート移動の検証を案内する"
+  default_prompt: "$playnsight-video で何ができますか？ 初めて使うので手順を教えて。"

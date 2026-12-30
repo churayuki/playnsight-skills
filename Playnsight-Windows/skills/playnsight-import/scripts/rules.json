@@ -1,0 +1,48 @@
+{
+  "version": 4,
+  "fields": {
+    "match_format": ["singles2","championGame"],
+    "games_per_set": [4,6,8],
+    "sets_to_win": [1,2,3],
+    "deuce_rule": ["noAd","advantage","semiAd"],
+    "win_by_two": [true,false],
+    "tiebreak": [true,false],
+    "tb_points": [7,10],
+    "tb_win_by_two": [true,false],
+    "scoring_format": ["setMatch","tiebreakOnly"],
+    "session_mode": ["firstToSets","timedSetSession","tiebreakOnly"],
+    "manual_end": [true,false],
+    "final_set_format": ["normal","matchTb7","matchTb10"],
+    "input_mode": ["simple","detailed"],
+    "champion_start_score": [0,15],
+    "end_reason": ["normal","timeLimit","legacyManual","legacyInterrupted","retirement","abandoned"]
+  },
+  "modes": [
+    {"match_format":"singles2","champion_start_score":0,"session_mode":"firstToSets","scoring_format":"setMatch","manual_end":false,"end_reason":["normal","legacyInterrupted","retirement","abandoned"]},
+    {"match_format":"singles2","champion_start_score":0,"session_mode":"timedSetSession","scoring_format":"setMatch","sets_to_win":1,"manual_end":false,"end_reason":["timeLimit","legacyInterrupted","retirement","abandoned"]},
+    {"match_format":"singles2","champion_start_score":0,"session_mode":"tiebreakOnly","scoring_format":"tiebreakOnly","games_per_set":6,"win_by_two":true,"deuce_rule":"noAd","tiebreak":true,"sets_to_win":1,"manual_end":false,"end_reason":["normal","legacyInterrupted","retirement","abandoned"]},
+    {"match_format":"singles2","champion_start_score":0,"session_mode":"tiebreakOnly","scoring_format":"tiebreakOnly","games_per_set":6,"win_by_two":true,"deuce_rule":"noAd","tiebreak":true,"sets_to_win":1,"manual_end":true,"tb_points":7,"end_reason":["legacyManual","legacyInterrupted"]},
+    {"match_format":"championGame","session_mode":"firstToSets","scoring_format":"setMatch","games_per_set":6,"sets_to_win":1,"win_by_two":true,"tiebreak":true,"deuce_rule":"noAd","tb_points":7,"tb_win_by_two":true,"manual_end":false,"end_reason":"normal"}
+  ],
+  "events": ["participantPaused","participantResumed","roundInterrupted","sessionEnded"],
+  "shots": ["","f","b","fs","bs","fv","bv","fa","ba","sm","fd","bd","fl","bl","s"],
+  "courses": ["","ds","dx","dc","db","as","ax","ac","ab"],
+  "results": ["w","u","f","p","l","s","d",""],
+  "reasons": ["","n","w","l","b"],
+  "maxLink": 1900,
+  "maxPoints": 240,
+  "fileVersion": 1,
+  "fileMagic": "PLAYNSIGHT",
+  "maxFilePoints": 4096,
+  "maxFileBytes": 262144,
+  "recorder": {
+    "defaults": "243414e940f885da",
+    "singles": "5af3e92b398d2e0e",
+    "initial": "5416d600df22b7a2",
+    "championChoices": "40a74c6fd0add970",
+    "choices": "5354b12b29f9b85f",
+    "champion": "a37540f232d0b787",
+    "shots": "88520758009193bb",
+    "championShots": "24e0762555114930"
+  }
+}

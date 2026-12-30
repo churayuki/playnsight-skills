@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playnsight｜試合動画の選び方</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#152f33;font:16px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+main{max-width:820px;margin:auto;padding:36px 24px 60px}
+header, .line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header img{max-width:160px;max-height:36px}header span{color:#48635e;font-weight:600;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,5vw,36px);line-height:1.4;margin:32px 0 12px;letter-spacing:-.04em}
+p{color:#435d60}article{background:white;border-radius:22px;margin:28px 0 20px;padding:4px 28px;box-shadow:0 6px 30px #16372f09}
+section{display:flex;align-items:flex-start;gap:16px;padding:24px 0}section+section{border-top:1px solid #e2ebe7}
+i{background:#def5df;color:#126041;font:700 16px/34px -apple-system,sans-serif;text-align:center;border-radius:50%;min-width:34px}
+section>div{flex:1;min-width:0}h2{font-size:19px;margin-bottom:4px}button{background:#00664b;border:0;color:white;border-radius:10px;font-family:inherit;font-weight:600;font-size:15px;padding:12px 18px;cursor:pointer}button:hover{background:#004e3a}
+.line{background:#eff7f3;border-radius:14px;padding:14px;margin:14px 0 8px;gap:10px}.line b{font-size:16px;user-select:all;flex:1 1 300px}.line button{min-height:44px}.tag{font-size:13px;color:#00664b;display:block;font-weight:600}.local{border-left:4px solid #17765c;padding:8px 14px;background:#e5f2eb;border-radius:0 10px 10px 0}.steps{margin-top:10px}.steps b{color:#152f33}
+small,details{font-size:14px;color:#496267}details{padding:12px 4px;border-bottom:1px solid #dce6e2}summary{cursor:pointer;font-weight:600;color:#214447}
+details p{margin:8px 0}footer{margin-top:26px}
+@media(max-width:550px){main{padding:24px 14px}article{padding:0 14px}section{gap:10px}h2{font-size:17px}button{width:100%}}
+</style></head>
+<body><main>
+<header><img src="skills/playnsight-edit/assets/logo_appbar.png" alt="Playnsight"><span>Windows版 ｜ 開発プレビュー</span></header>
+<h1>試合動画を選んで解析する</h1>
+<p class="local"><b>Windowsのローカルプロジェクトで使います。</b><br>動画の添付やドラッグ、保存場所の入力は不要です。</p>
+<p class="steps">個人利用・自分用の改変は無料です。スキルの無断再配布はできません。準備の前に<a href="skills/playnsight-setup/NOTICE.txt">利用条件</a>をご確認ください。</p>
+<p class="steps"><b>推奨モデルはGPT-6.3 Astra、推論強度はHigh（高）です。</b><br>個人向けのChatGPTでは、有料のPlusまたはProで選べます。他のモデルでの解析精度は未検証です。</p>
+<article>
+<section><i>1</i><div><span class="tag">最初に</span><h2>Windowsで「Playnsight-Windows」を開く</h2>
+<p>Codexで<b>ローカルプロジェクト</b>を開き、この「START.html」が入った<b>フォルダごと</b>選びます。クラウドでの作業は選びません。</p></div></section>
+<section><i>2</i><div><span class="tag">初回だけ</span><h2>チャットで準備をお願いする</h2>
+<p>下の文章をコピーして、Codexのチャットに貼り付けて送ります。</p>
+<div class="line"><b id="prompt">Playnsightで動画解析できるように準備して。</b><button type="button" data-copy="prompt">準備の文をコピー</button></div>
+<small id="prompt-note" role="status">ネット接続と2GB以上の空き容量が必要です。許可の確認が出たら、内容を確認して進めてください。</small></div></section>
+<section><i>3</i><div><span class="tag">2回目からはここから</span><h2>動画の選択画面を開く</h2>
+<p>解析を頼む前に、Codexの入力欄の下でモデルと推論強度を確認してください。</p>
+<p class="steps">AIが動画から切り出した画像や音声をオンラインで処理することがあります。会話を含めたくないときは、下の文に「音声なしで解析して」と添えてください。</p>
+<div class="line"><b id="movie">試合動画を選んで解析して。まずポイント確認まで。</b><button type="button" data-copy="movie">解析の文をコピー</button></div>
+<small id="movie-note" role="status">コピーした文章を送ると、Windowsに動画を選ぶ画面が開きます。</small>
+<p class="steps">左側で動画の保存先（「ダウンロード」や外付けドライブなど）を開き、<b>動画を1本クリック</b>して<b>「開く」</b>を押します。キャンセルすると解析は始まりません。</p></div></section>
+</article>
+<details><summary>動画を選ぶ画面が出ないときは？</summary><p>Windowsで「Playnsight-Windows」をローカルプロジェクトとして開いたか、Codexに画面表示の許可が出ていないかを確認してください。クラウドで作業していた場合は、Windowsで開き直してから手順3の文を送ってください。</p></details>
+<details><summary>何が残る？　人に送るときは？</summary>
+<p>元動画はそのままです。確認用の動画や画像、音声、修正内容は「解析結果」に試合ごとに残ります。AIの判定に使うデータはCodexでオンライン処理される場合があります。</p>
+<p>人に見せるときは、顔や名前、会話を確認した完成MP4だけを。試合フォルダや登録用のQR・リンクは自分用です。スキルを紹介するときは、配布ページのリンクを送ってください。</p></details>
+<details><summary>何がインストールされますか？</summary><p>Windows専用の動画処理や採点の道具を約200MBダウンロードし、このフォルダの中に保存します。テスト用映像で動作を確認します。初期設定ではあなたの試合動画は使いません。管理者パスワードは不要です。<a href="skills/playnsight-setup/NOTICE.txt">利用条件と取得するソフトを見る</a></p></details>
+<details><summary>準備が止まったときは？</summary><p>Windows 11（x64）が対象です。通信と空き容量を確認し、同じチャットに「Playnsightの準備がどこまでできているか確認して」と送ってください。古いフォルダや解析結果は消さないでください。</p></details>
+<details><summary>次の試合や、別の日に使うには？</summary><p>毎回同じフォルダをCodexで開いてください。初期設定を繰り返す必要はありません。解析結果をこの中に保存した場合は、フォルダを削除・共有する前に中身をご確認ください。</p></details>
+<footer><small>試合の判定は推定を含みます。アプリへの登録前に、動画と得点を確認してください。</small></footer>
+</main>
+<script>
+for(const button of document.querySelectorAll('[data-copy]')) button.onclick=async function(){
+ const id=this.dataset.copy, note=document.getElementById(id+'-note'), prompt=document.getElementById(id);
+ try{await navigator.clipboard.writeText(prompt.textContent)}
+ catch{
+   const range=document.createRange();range.selectNodeContents(prompt);
+   const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+   note.textContent='選択した文章を Ctrl+C でコピーして、Codexで Ctrl+V を押してください。';return;
+ }
+ note.textContent='コピーしました。Codexのチャットで Ctrl+V を押して送信してください。';
+};
+</script></body></html>

@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match Studio ｜ Playnsight ポイント確認</title>
+<style>/*STYLES*/</style>
+<body data-pn="workspace">
+<header><div class="top wrap">
+ <div class="brand line"><img id="logo" alt="Playnsight"><h1>Match Studio</h1><span class="badge">暫定</span></div>
+ <div class="line tools"><small id="message" role="status"></small>
+ <button id="drafts">下書き・設定</button><button id="complete" class="main">確認を完了</button></div>
+</div></header>
+<div class="wrap line"><small id="syncStatus" role="alert" hidden></small><button id="retry" hidden>保存を再試行</button></div>
+<section id="finished" class="registration stack" hidden>
+ <div class="card stack">
+  <h2 tabindex="-1" id="finishedTitle">✓ ポイントの確認が完了しました</h2>
+  <div class="record"><strong id="savedScore"></strong><span id="savedRole"></span></div>
+  <p>修正内容をこのMacに保存しました。この画面は閉じてかまいません。</p>
+  <p class="tip">同じCodexの会話に戻って、<strong>「終わったよ」</strong>と伝えてください。</p>
+  <small id="savedNext"></small>
+ </div>
+</section>
+<main class="wrap">
+ <section class="summary line">
+  <div class="line" id="names"><span id="first"></span><b id="summary"></b><span id="second"></span></div>
+  <small id="totals"></small>
+  <div class="line tracking"><span id="checkedCount"></span><progress id="progress" aria-label="確認済み"></progress><button id="issue"></button></div>
+ </section>
+ <div class="grid">
+  <div class="left">
+   <section class="player">
+    <div class="line scoreline"><b id="position"></b><span id="live"></span><small id="clock"></small></div>
+    <video id="video" src="proxy.mp4" controls playsinline preload="metadata"></video>
+    <div class="line controls transport">
+     <button id="prev" aria-label="前のポイント">←</button><button id="back" aria-label="1コマ戻る">−1</button>
+     <button id="play">再生</button><button id="frame" aria-label="1コマ進む">＋1</button><button id="next" aria-label="次のポイント">→</button>
+     <button id="tail">決着前</button><select id="rate" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+     <button id="chain" aria-pressed="false">末尾を連続再生</button>
+    </div>
+   </section>
+   <section class="card strip">
+    <div class="line split"><h2>ポイント一覧</h2><small id="count"></small><small id="changes"></small>
+     <select id="filter" aria-label="絞り込み"><option value="all">全ポイント</option><option value="pending">未確認</option><option value="checked">確認済み</option><option value="hold">保留</option><option value="attention">要確認</option><option value="priority">得点者・境界を確認</option><option value="detail">打数・球種などを確認</option><option value="dp">決定点</option><option value="edit">修正あり</option><option value="bad">矛盾あり</option></select>
+    </div>
+    <div id="orderBar" class="line">
+     <strong id="targetPoint"></strong>
+     <button id="insertPoint">＋ 追加</button><button id="removePoint">削除</button>
+     <button id="restorePoint" hidden>削除を取り消す</button>
+     <small id="orderInfo" role="status"></small>
+    </div>
+    <div id="points"></div>
+    <small class="legend">✓ 確認済み　◆ 得点・区間　● 詳細　＋ 追加　✎ 修正　★ 決定点　Ⅱ 保留</small>
+    <details><summary>ポイントの詳細一覧</summary><div class="scroll"><table><thead><tr><th>No.</th><th>開始</th><th>得点者</th><th>直後</th><th>打数</th><th>決まり方</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+   </section>
+  </div>
+  <section class="card editor">
+   <nav id="tabs" aria-label="編集項目"><button data-tab="score" aria-pressed="true">スコア</button><button data-tab="hits" aria-pressed="false">打球・区間</button><button data-tab="stats" aria-pressed="false"><img class="tabIcon" id="appIcon" alt="">スタッツ</button></nav>
+   <div id="edit">
+    <div id="score" class="stack">
+     <h2 id="pointTitle"></h2><div class="stack"><small id="winnerLabel">得点者</small><div id="who" role="group" aria-labelledby="winnerLabel" class="choice"></div></div>
+     <div id="basic" class="fields"></div>
+     <label>修正メモ<input id="memo" maxlength="3000" placeholder="例　決着直前の判定を確認"></label>
+     <small id="hint"></small>
+    </div>
+    <div id="hits" class="stack" hidden>
+     <h2>打球・区間</h2><small>元動画の先頭からの秒数です。打数には有効サーブを含みます。</small>
+     <div class="fields" id="bounds"></div><div class="line" id="seek"></div>
+    </div>
+    <div id="stats" class="stack" hidden></div>
+   </div>
+   <div class="foot" id="pointFooter">
+    <p id="reason"></p><p id="warn" role="alert"></p>
+    <div class="line actions"><button id="undo">この点を戻す</button><button id="hold">保留</button><button class="main" id="seen">確認して次へ</button></div>
+   </div>
+  </section>
+ </div>
+ <footer class="line"><span id="rules"></span><span>← → 前後の点　スペース 再生・停止　C 確認</span></footer>
+</main>
+<dialog id="addDialog" aria-labelledby="addTitle">
+ <div class="line split"><h2 id="addTitle">ポイントを追加</h2><button data-close>キャンセル</button></div>
+ <form class="stack" id="insertForm">
+  <div class="choice" id="place"><button type="button" id="placeBefore"></button><button type="button" id="placeAfter"></button></div>
+  <small id="available"></small>
+  <video id="gapVideo" controls playsinline preload="none" src="proxy.mp4"></video>
+  <small>動画を止めて「ここ」を押すか、秒数を入力します。</small>
+  <div class="times" id="newTimes"></div>
+  <div class="fields" id="newScore"></div>
+  <small id="newHelp">打数と球種は追加後に「スコア」で直せます。打数の −1 は不明です。</small>
+  <p id="addError" role="alert"></p>
+  <button class="main" id="confirmAdd">この位置に追加</button>
+ </form>
+</dialog>
+<dialog id="removeDialog" aria-labelledby="removeTitle">
+ <div class="line split"><h2 id="removeTitle">このポイントを削除しますか？</h2></div>
+ <div class="stack">
+  <strong class="tip" id="removeDetail"></strong>
+  <p>この点の修正も外れ、後ろの番号とスコアが変わります。元動画は残ります。</p>
+  <div class="choice"><button data-close autofocus>キャンセル</button><button id="confirmRemove">削除する</button></div>
+ </div>
+</dialog>
+<dialog id="settings">
+ <div class="line split"><h2>下書き・試合設定</h2><button data-close>閉じる</button></div>
+ <div class="stack">
+ <label>録画開始（現地時間）<input id="started" type="datetime-local" step="0.001" required></label>
+ <p id="draftHelp">変更はこのブラウザに仮保存します。別の環境で再開するときは下書きを書き出してください。</p>
+ <div class="line"><button id="draft">下書きを書き出す</button><input id="file" type="file" accept=".json" hidden><button id="load">修正を読み込む</button></div>
+ <p>印のない点も推定です。抜けや重複はポイント一覧から追加・削除できます。操作できない場合はメモに残してください。確認済みは作業用の印です。保留と矛盾は提出前に解消してください。</p>
+ <small id="evidence"></small></div>
+</dialog>
+<dialog id="reviewDialog" aria-labelledby="finishTitle">
+ <div class="line split"><h2 id="finishTitle">確認を完了</h2><button id="backToEdit" data-close>戻る</button></div>
+ <div class="stack">
+ <div class="record"><strong id="parties"></strong><b id="finalScore"></b><span id="reviewSummary"></span></div>
+ <p class="tip" id="pendingInfo"></p>
+ <details id="changeList"><summary>修正内容を見る</summary><div id="diff" class="stack"></div></details>
+ <label>Playnsightへの取り込み<select id="role" required><option value="">あなたの立場を選択</option></select></label>
+ <small id="choiceNote"></small>
+ <button id="save" class="main">保存してCodexに渡す</button>
+ <p id="submitError" role="alert"></p><small id="saveHelp">修正ファイルをMacの「ダウンロード」に保存し、次に表示される文を同じ会話に送ります。</small>
+ </div>
+</dialog>
+<dialog id="handoff" aria-labelledby="transferTitle">
+ <div class="line split"><h2 id="transferTitle">Codexに修正を渡す</h2><button id="close" data-close>閉じる</button></div>
+ <div class="stack">
+ <p id="instructions"></p>
+ <div class="tip stack"><p id="request"></p><button id="copy" class="main">依頼文をコピー</button></div>
+ <p role="status" id="copied"></p><small id="fallback"></small><p id="nextStep"></p>
+ </div>
+</dialog>
+<dialog id="preview"><div class="line split"><h2>Playnsightの分析例</h2><button data-close>閉じる</button></div><div id="modal"></div></dialog>
+<script>
+
+'use strict';
+const local=/*LOCAL*/null;
+const data=/*DATA*/, orig=data.points, c=data.config, names=data.names, $=id=>document.getElementById(id), V=$('video'), key='playnsight-review-'+data.source;
+const schema={winner:'得点者',server:'サーバー',service:'サーブ',rally:'打数',result:'決まり方',win_shot_type:'得点側の球種',error_type:'失点側の球種',course:'得点側のコース',ue_reason:'ミス方向',start:'開始',end:'決着',stop:'終了'};
+if (data.rules.match_format==='championGame') schema.receiver='チャンピオン';
+if (data.rules.input_mode==='simple') data.legend.result={'':'簡易入力',s:'エース',d:'ダブルフォルト'};
+const options={...data.legend,receiver:names,server:names,winner:names,service:{1:'1st',2:'2nd'}}, fields=[...Object.keys(schema),'memo'];
+let P=structuredClone(orig), idx=0, state=[], chain=false, playing=false,sets=[],totals=[], dirty=false;
+function text(id,value){$(id).textContent=value}
+function time(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+const sequenceFormat='point-sequence-1';
+const flexible=!c.gameTransitions?.length&&!c.contactNotes?.length&&!(c.champion_events||[]).some(e=>e.event_type!=='sessionEnded');
+let refs=orig.map(p=>p.id),removed=null;
+function diff(i){return Object.fromEntries(fields.filter(k=>P[i][k]!==orig[refs[i]-1]?.[k]).map(k=>[k,P[i][k]]))}
+function structure(){
+ const kept=new Set(refs);
+ return {added:P.filter((p,i)=>refs[i]===null),deleted:orig.filter(p=>!kept.has(p.id))}
+}
+function changed(i){return Object.keys(diff(i)).length>0}
+/*REPLAY*/
+function calc(){
+ const actions=data.actions.map(event=>event[1]==='sessionEnded'?[P.length,...event.slice(1)]:event);
+ const out=replayMatch(data.rules,Object.keys(names),c.first_server_id??(schema.receiver?data.first:P[0].server),P,data.transitions,actions);
+ state=out.rows;sets=out.sets.length?out.sets:[out.totals];totals=out.totals;
+ P.forEach((p,i)=>{
+  const a=state[i];
+  a.games=a.gamesBefore.join('–');
+  if(a.gameWon)a.after='G '+a.gamesAfter.join('–');
+  if(![p.start,p.end,p.stop].every(Number.isFinite)||p.start<(i?P[i-1].stop:0)||p.start>=p.end||p.end>p.stop||p.stop>data.duration+.001)a.errors.push('区間を確認');
+  if(refs[i]===null&&p.stop-p.start<1/24)a.errors.push('追加する区間を1コマ以上にしてください');
+  if(p.flight&&!(p.start<=p.flight.hit&&p.flight.bounce<=p.stop))a.errors.push('サーブ時刻と区間を確認');
+  if(!Number.isSafeInteger(p.rally)||p.rally< -1)a.errors.push('打数を確認');
+ });
+}
+function patch(){
+ const d={source:data.source,started:$('started').value,selected:idx+1,
+  patches:P.flatMap((p,i)=>refs[i]&&changed(i)?[{id:refs[i],changes:diff(i)}]:[]),
+  invalid:state.flatMap((a,i)=>a.errors.length?[i+1]:[])};
+ if(refs.length!==orig.length||refs.some((id,i)=>id!==i+1)){
+  d.format=sequenceFormat;
+  d.sequence=refs.map((id,i)=>id??diff(i))
+ }
+ return d
+}
+function restore(d){
+ if(d.source!==data.source||!Array.isArray(d.patches))throw Error('確認版が違います');
+ const allowed=['source','started','selected','patches','invalid','format','sequence','delivery','draft','checked','holds'];
+ if(Object.keys(d).some(k=>!allowed.includes(k))||d.patches.some(p=>!p||Object.keys(p).some(k=>!['id','changes'].includes(k))))
+  throw Error('未対応の項目があります。元の編集環境で確認してください。');
+ if(d.started!=null&&typeof d.started!=='string')throw Error('録画開始日時が不正です');
+ const ordered='sequence' in d||'format' in d;
+ if(ordered&&(!flexible||d.format!==sequenceFormat||!Array.isArray(d.sequence)||!d.sequence.length))throw Error('ポイントの並びを確認してください');
+ const order=ordered?d.sequence:orig.map(p=>p.id);
+ function validateFields(values){
+  if(!values||typeof values!=='object'||Array.isArray(values))throw Error('修正形式が不正です');
+  for(const [k,v] of Object.entries(values)){
+   if(!fields.includes(k)||(k==='memo'&&v?.length>3000)||typeof v!==typeof orig[0][k]||
+      (typeof v==='number'&&!Number.isFinite(v))||
+      (options[k]&&!(Object.hasOwn(options[k],v)||(v===''&&data.legend[k]&&k!=='result'))))throw Error('修正値が不正です');
+  }
+ }
+ let last=0;
+ const positions=new Map(),ids=[];
+ const temp=order.map((value,i)=>{
+  if(Number.isInteger(value)){
+   if(value<=last||!orig[value-1])throw Error('元のポイント番号が不正です');
+   last=value;positions.set(value,i);ids.push(value);
+   return {...structuredClone(orig[value-1]),id:i+1}
+  }
+  validateFields(value);
+  if(!fields.every(k=>Object.hasOwn(value,k)))throw Error('追加した点の項目が不足しています');
+  ids.push(null);
+  return {...value,id:i+1}
+ });
+ for(const {id,changes} of d.patches){
+  if(!positions.has(id))throw Error('番号が不正です');
+  validateFields(changes);
+  Object.assign(temp[positions.get(id)],changes);positions.delete(id)
+ }
+ P=temp;refs=ids;removed=null;
+ $('started').value=d.started??c.started??'';idx=Number.isInteger(d.selected)&&temp[d.selected-1]?d.selected-1:0;
+}
+let checked=new Set(),holds=new Set(),visible=[],active='score',undo=null;
+const media=/*MEDIA*/;
+/*SHOWCASE*/
+$('logo').src=media.logo;$('appIcon').src=media.icon;
+$('stats').innerHTML=importPanel();
+function message(value,error=false){text('message',value);$('message').classList.toggle('error',error)}
+function tab(name){
+ active=name;
+ for(const panel of ['score','hits','stats'])$(panel).hidden=name!==panel;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.tab===name);
+ $('pointFooter').hidden=name==='stats';
+ document.querySelector('.grid').classList.toggle('transfer',name==='stats');
+ if(name==='stats')stop();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {feature,flow}=b.dataset;
+ if(b.dataset.tab){tab(b.dataset.tab);b.scrollIntoView({block:'nearest'})}
+ if(b.hasAttribute('data-close'))b.closest('dialog').close();
+ if(feature)chooseFeature(feature);
+ if(flow==='finish')reviewEnd(true);
+ if(flow==='expand'||flow==='sample'){
+  $('modal').innerHTML=`<div class="picks">${featureOptions()}</div>
+  <small>アプリの表示例です。この試合の集計値は含みません。</small>
+  <img id="fullScreen" class="screen" src="${media[featured]}" alt="${previews[featured][3]}の例">`;
+  $('preview').showModal()
+ }
+});
+function snapshot(){return {...patch(),draft:true,checked:[...checked],holds:[...holds]}}
+function resume(d){
+ restore(d);
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<P.length;
+ holds=new Set(Array.isArray(d.holds)?d.holds.filter(valid):[]);
+ checked=new Set(Array.isArray(d.checked)?d.checked.filter(i=>valid(i)&&!holds.has(i)):[]);
+ undo=null
+}
+
+function incomplete(){return P.some(p=>fields.some(k=>p[k]===null))}
+let pending=null,saving=null,saveError='',locked=false;
+if(local){
+ text('finishTitle','修正内容の確認');
+ text('complete','確認内容を見る');
+ text('save','確認を完了');
+ text('saveHelp','この時点の修正と取り込み方法を保存します。完了後はこの画面で変更できません。');
+ text('draftHelp','変更はこのMacの試合フォルダに自動保存します。別のブラウザでも同じURLから再開できます。');
+ text('message','自動保存オン');
+}
+async function post(route,fields){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),20000);
+ try{
+  const body=JSON.stringify({...fields,revision:local.revision});
+  const res=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:abort.signal});
+  const result=await res.json();
+  if(!res.ok)throw new Error(result.error||'保存に失敗しました。');
+  return result;
+ }catch(e){
+  if(e instanceof TypeError||abort.signal.aborted)
+   throw new Error('接続を確認できません。再試行するか、下書きを書き出してCodexに再開を依頼してください。');
+  throw e;
+ }finally{clearTimeout(timer)}
+}
+function saveStatus(value,error=false){
+ text('syncStatus',value);$('syncStatus').hidden=!error;
+ $('retry').hidden=!error;
+ message(error?'未保存':value,error)
+}
+async function drain(){
+ try{
+  while(pending){
+   const sent=pending;
+   local.revision=(await post('draft',{draft:sent})).revision;
+   if(sent===pending)pending=null;
+  }
+  saveStatus(incomplete()?'空欄を入力してください':'✓ 保存済み',incomplete());
+ }catch(e){saveError=e.message;saveStatus(saveError,true)}
+ finally{saving=null}
+}
+function flush(){
+ if(saving)return saving;
+ if(!pending)return Promise.resolve();
+ saveError='';saveStatus('保存中…');
+ saving=drain();return saving
+}
+function store(){
+ dirty=true;
+ if(incomplete()){
+  if(local)saveStatus('空欄の数値を入力してください',true);
+  else message('空欄の数値を入力してください',true);
+  return
+ }
+ if(local){
+  if(!locked){pending=snapshot();flush()}
+  return
+ }
+ try{localStorage.setItem(key,JSON.stringify(snapshot()));message('仮保存済み')}
+ catch{message('仮保存できません。下書き・設定から下書きを保存してください',true)}
+}
+$('retry').onclick=()=>store();
+window.addEventListener('beforeunload',e=>{
+ if(local&&!locked&&(pending||incomplete()||submitting)){e.preventDefault();e.returnValue=''}
+});
+let submitting=false;
+function completed(role){
+ locked=true;
+ if($('reviewDialog').open)$('reviewDialog').close();
+ $('role').value=role;
+ text('savedRole',$('role').selectedOptions[0].textContent);
+ text('savedScore',players.join(' × ')+'　'+$('summary').textContent);
+ text('savedNext',role==='none'?'Codexが試合を確定します。':'試合の確定後、ブラウザに取り込み手順が表示されます。アプリの対応確認が必要な場合も、確定した試合はこのMacに残ります。');
+ document.querySelector('.tools').hidden=true;
+ document.querySelector('.badge').textContent='確認完了';
+ stop();
+ document.querySelector('main').hidden=true;
+ $('finished').hidden=false;$('finishedTitle').focus();
+}
+async function submitLocal(role){
+ submitting=true;
+ $('save').disabled=$('role').disabled=$('backToEdit').disabled=true;
+ text('save','保存中…');text('submitError','');
+ try{
+  store();await flush();
+  if(pending||saveError||incomplete())throw new Error(saveError||'入力内容を確認してください。');
+  const result=await post('complete',{delivery:role});
+  if(result.completed!==role)throw new Error('完了を確認できません。再読み込みしてください。');
+  completed(role)
+ }catch(e){text('submitError',e.message)}
+ finally{
+  submitting=false;
+  $('role').disabled=$('backToEdit').disabled=false;
+  text('save','確認を完了');choice()
+ }
+}
+$('reviewDialog').oncancel=e=>{if(submitting)e.preventDefault()};
+function render(){
+ calc();const p=P[idx],a=state[idx],f=$('filter').value;
+ text('position','#'+p.id+'　S'+a.set+' G'+a.game);
+ text('live',a.games+'　'+a.before+' → '+a.after+(a.dp?' ★':''));
+ text('summary',sets.map(s=>s.join('–')).join('　'));text('totals',P.length+'ポイント　'+totals.join('–'));
+ state.forEach((s,i)=>{if(s.errors.length)checked.delete(i)});
+ text('warn',a.errors.join(' / ')||(holds.has(idx)?'保留中':''));
+ text('pointTitle','ポイント '+String(p.id).padStart(2,'0')+'　'+a.before+' → '+a.after);
+ for(const b of $('who').children){
+  const won=b.dataset.id===p.winner;
+  b.setAttribute('aria-pressed',won);
+  b.textContent=(won?'✓ ':'')+names[b.dataset.id]
+ }
+ text('undo',undo?.idx===idx?'復元を取り消す':'この点を戻す');
+ $('undo').disabled=!refs[idx]||(!changed(idx)&&undo?.idx!==idx);
+ text('hold',holds.has(idx)?'保留を解除':'保留');
+ $('hold').setAttribute('aria-pressed',holds.has(idx));
+ for(const button of $('seek').children)button.disabled=!Number.isFinite(p[button.dataset.key]);
+ text('reason',[p.note,...Object.entries(p.flags||{}).map(([k,v])=>(schema[k]||k)+'　'+v)].filter(Boolean).join('\n'));
+ text('hint',(!p.result?'簡易入力です。':p.result==='d'?'ダブルフォルトは2nd、打数0です。':'fp'.includes(p.result)?'得点側はミスを誘った球、失点側は返球です。':p.result==='u'?'失点側のミスした球を選びます。':'得点側の決め球を選びます。')+'　'+(changed(idx)?'✎ 修正あり':''));
+ for(const [k,allowed] of Object.entries({win_shot_type:'wslfp',error_type:'ufp',course:'wslfp',ue_reason:'ud'})){
+  $(k).disabled=!p.result||!allowed.includes(p.result);
+  $(k).parentNode.hidden=$(k).disabled
+ }
+ const done=checked.has(idx);
+ $('seen').disabled=!!a.errors.length;$('seen').setAttribute('aria-pressed',String(done));
+ text('checkedCount','確認済み '+checked.size+' / '+P.length);
+ $('progress').max=P.length;$('progress').value=checked.size;
+ const counts=structure();
+ text('changes',changeText(P.filter((_,i)=>refs[i]&&changed(i)).length,counts));
+ visible=[];$('points').replaceChildren();const body=$('rows');body.replaceChildren();
+ P.forEach((v,i)=>{
+  const a=state[i],priority=!!(v.flags?.winner||v.flags?.server||v.flags?.start||v.flags?.end||v.flags?.stop),detail=Object.keys(v.flags||{}).length>0&&!priority;
+  if(!({all:true,attention:!checked.has(i)&&(priority||detail),pending:!checked.has(i),hold:holds.has(i),checked:checked.has(i),priority,detail,dp:a.dp,edit:changed(i),bad:!!a.errors.length})[f])return;
+  visible.push(i);const tr=body.insertRow();tr.tabIndex=0;if(i===idx)tr.className='sel';
+  const tile=document.createElement('button'),mark=document.createElement('small');
+  tile.textContent=String(v.id).padStart(2,'0');
+  if(i===idx)tile.setAttribute('aria-current','true');
+  mark.textContent=(a.errors.length?'!':holds.has(i)?'Ⅱ':checked.has(i)?'✓':priority?'◆':detail?'●':'·')+(refs[i]===null?' ＋':changed(i)?' ✎':'')+(a.dp?' ★':'');
+  mark.className=checked.has(i)?'ok':a.errors.length||priority||holds.has(i)?'flag':'';
+  tile.append(mark);
+  const marks=(refs[i]===null?'追加 ':'')+(holds.has(i)?'Ⅱ ':'')+(checked.has(i)?"✓ ":"")+(a.errors.length?'! ':priority?'◆ ':detail?'● ':'')+(changed(i)?'✎':'')+(a.dp?'★':'');
+  for(const value of [marks+v.id,time(v.start),names[v.winner],a.after,v.rally===-1?'不明':v.rally,data.legend.result[v.result]])tr.insertCell().textContent=value;
+  if(marks)tr.cells[0].className=checked.has(i)&&!a.errors.length?'done':'flag';
+  tile.title=tile.ariaLabel=[v.id+'点目',names[v.winner],a.after,time(v.start),marks].join(' ');
+  tile.onclick=tr.onclick=()=>{if(active==='stats')tab('score');pick(i,true)};
+  tr.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tr.click()}};
+  $('points').append(tile);
+ });
+ updateOrderBar();
+ const bad=state.filter(a=>a.errors.length).length;
+ text('count',visible.length+' / '+P.length+' 点');
+ text('issue',bad?'矛盾 '+bad+'件':holds.size?'保留 '+holds.size+'件':'要確認 '+attention().length+'件');
+ $('issue').disabled=!bad&&!holds.size&&!attention().length;
+ text('seen',done?'✓ 確認済み':visible.some(i=>i>idx)?'確認して次へ →':'確認済みにする');
+ if(!visible.length)$('points').innerHTML='<small class="empty">該当なし。絞り込みを変更してください。</small>';
+ if(!visible.length){const td=body.insertRow().insertCell();td.colSpan=6;td.textContent='該当する点はありません。絞り込みを変更してください。'}
+ $('prev').disabled=!visible.some(i=>i<idx);$('next').disabled=!visible.some(i=>i>idx);
+ $('chain').disabled=!visible.length&&!chain;
+}
+function attention(){
+ return P.map((_,i)=>i).filter(i=>!checked.has(i)&&Object.keys(P[i].flags||{}).length)
+}
+function fill(){for(const k of fields)$(k).value=P[idx][k]??''}
+function stop(){chain=playing=false;V.pause();$('chain').classList.remove('active');$('chain').setAttribute('aria-pressed','false');text('chain','末尾を連続再生')}
+function pick(i,play=false,tail=false,continuous=false){
+ if(i<0||i>=P.length){stop();return}
+ stop();if(i!==idx)undo=null;idx=i;fill();render();const p=P[idx];
+ const tile=$('points').querySelector('[aria-current]');
+ if(tile){
+  const box=$('points'), top=tile.getBoundingClientRect().top-box.getBoundingClientRect().top;
+  if(top<0||top+tile.offsetHeight>box.clientHeight)box.scrollTop+=top;
+ }
+ if(!Number.isFinite(p.start)||!Number.isFinite(p.end)||!Number.isFinite(p.stop))return;
+ V.currentTime=tail?Math.max(p.start,p.end-3):p.start;chain=continuous;playing=play;
+ if(chain){$('chain').classList.add('active');$('chain').setAttribute('aria-pressed','true');text('chain','停止')}
+ if(play)V.play().catch(()=>{if(V.paused)text('message','再生ボタンを押してください')});
+}
+function edit(k){
+ checked.delete(idx);undo=null;stop();const p=P[idx];p[k]=k==='memo'||(options[k]&&k!=='service')?$(k).value:$(k).value===''?null:Number($(k).value);
+ if(k==='result'){
+  if(p.result==='d'){p.rally=0;p.service=2}
+  if(p.result==='s'){p.rally=1;p.win_shot_type='s'}
+  for(const [f,allowed] of Object.entries({win_shot_type:'wslfp',error_type:'ufp',course:'wslfp',ue_reason:'ud'}))if(!p.result||!allowed.includes(p.result))p[f]='';
+  fill();
+ }
+ render();store()
+}
+for(const [k,label] of Object.entries(schema)){
+ const l=document.createElement('label');l.textContent=k==='rally'?label+'（−1 は不明）':label;
+ const el=document.createElement(options[k]?'select':'input');el.id=k;
+ if(options[k]){
+  if(data.legend[k]&&k!=='result')el.add(new Option('不明',''));
+  for(const [v,n] of Object.entries(options[k]))el.add(new Option(n,v));
+ }else{el.type='number';el.min=k==='rally'?-1:0;el.step=k==='rally'?1:.001}
+ el.oninput=()=>edit(k);l.append(el);
+ if(k==='winner')l.hidden=true;
+ const bound=['start','end','stop'].includes(k);
+ $(bound?'bounds':'basic').append(l);
+ if(bound){
+  const b=document.createElement('button');b.textContent=label+'へ';b.dataset.key=k;
+  b.onclick=()=>{stop();V.currentTime=P[idx][k]};$('seek').append(b)
+ }
+}
+for(const [id,n] of Object.entries(names)){
+ const button=document.createElement('button');button.textContent=n;button.dataset.id=id;
+ button.onclick=()=>{$('winner').value=id;edit('winner')};
+ $('who').append(button)
+}
+$('memo').oninput=()=>edit('memo');$('started').onchange=store;
+function filterTo(f){
+ stop();$('filter').value=f;render();
+ if(visible.length&&!visible.includes(idx))pick(visible[0]);
+}
+function move(dir,continuous=false){
+ const next=dir>0?visible.find(i=>i>idx):[...visible].reverse().find(i=>i<idx);
+ if(next===undefined){stop();return}
+ pick(next,true,continuous,continuous);
+}
+$('filter').onchange=()=>filterTo($('filter').value);
+$('issue').onclick=()=>focusIssues(state.some(a=>a.errors.length)?'bad':holds.size?'hold':'attention');
+function focusIssues(f){
+ filterTo(f);
+ tab(state[idx].errors.some(e=>e.includes('区間'))?'hits':'score');
+ $('tabs').scrollIntoView({block:'nearest'})
+}
+$('hold').onclick=()=>{
+ stop();checked.delete(idx);if(holds.has(idx))holds.delete(idx);else holds.add(idx);
+ filterTo($('filter').value);store()
+};
+$('undo').onclick=()=>{
+ stop();checked.delete(idx);
+ if(!refs[idx])return;
+ if(undo?.idx===idx){P[idx]=undo.point;undo=null}
+ else {undo={idx,point:P[idx]};P[idx]={...structuredClone(orig[refs[idx]-1]),id:idx+1}}
+ fill();render();store()
+};
+$('seen').onclick=()=>{
+ const mark=!checked.has(idx);
+ if(mark&&state[idx].errors.length){text('message','この点の矛盾を先に確認してください');return}
+ if(mark){holds.delete(idx);checked.add(idx)}else checked.delete(idx);
+ if(['checked','pending','attention','hold'].includes($('filter').value)){
+  stop();render();
+  if(!visible.includes(idx)&&visible.length)pick(visible.find(i=>i>idx)??visible[0]);
+ }else if(mark&&visible.some(i=>i>idx))pick(visible.find(i=>i>idx));
+ else render();
+ store();
+ if(mark&&checked.size===P.length)reviewEnd(false);
+};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{
+ if(locked||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||document.querySelector('dialog[open]')||
+    e.target.closest('input,textarea,select,video,[contenteditable]'))return;
+ if(e.key==='ArrowLeft')move(-1);
+ else if(e.key==='ArrowRight')move(1);
+ else if(e.key.toLowerCase()==='c'){if(!e.repeat&&active!=='stats')$('seen').click()}
+ else if(e.code==='Space'&&!e.target.closest('button,summary')){
+  if(!V.paused)stop();
+  else if(V.currentTime<P[idx].start||V.currentTime>=P[idx].stop)pick(idx,true);
+  else{playing=true;V.play().catch(()=>text('message','再生ボタンを押してください'))}
+ }else return;
+ e.preventDefault();
+});
+$('tail').onclick=()=>pick(idx,true,true);$('play').onclick=()=>{
+ if(!V.paused){stop();return}
+ if(V.currentTime<P[idx].start||V.currentTime>=P[idx].stop)pick(idx,true);
+ else {playing=true;V.play().catch(()=>message('動画を読み込めません',true))}
+};
+V.onplay=()=>text('play','停止');V.onpause=()=>text('play','再生');
+V.onerror=()=>message('確認画面と同じフォルダに proxy.mp4 が必要です',true);
+for(const [id,step] of [['back',-1],['frame',1]])$(id).onclick=()=>{
+ stop();V.currentTime=Math.max(0,Math.min(data.duration,V.currentTime+step/24))
+};
+$('chain').onclick=()=>chain?stop():pick(visible[0],true,true,true);
+$('rate').onchange=()=>V.playbackRate=Number($('rate').value);
+V.ontimeupdate=()=>{text('clock',time(V.currentTime));if(playing&&V.currentTime>=P[idx].stop){if(chain)move(1,true);else stop()}};
+V.onended=()=>{if(chain)move(1,true);else stop()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const d=JSON.parse(await f.text());if(dirty&&!confirm('現在の編集を読み込んだ内容で置き換えますか？'))return;resume(d);$('settings').close();$('filter').value='all';pick(idx);store()}catch(err){$('settings').close();message(err.message||String(err),true)}finally{e.target.value=''}};
+function download(raw,filename){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('draft').onclick=()=>{
+ if(incomplete()){$('settings').close();message('空欄の数値を入力してください',true);return}
+ $('settings').close();download(JSON.stringify(snapshot(),null,2),'Playnsight-'+data.source.slice(0,10)+'-下書き.json');
+ text('message','下書きのダウンロードを開始しました');
+};
+
+$('copy').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('request').textContent);
+  text('copied','コピーしました。同じCodexの会話に貼り付けて送ってください。');
+ }catch{
+  const range=document.createRange();range.selectNodeContents($('request'));
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  text('copied','選択した文を ⌘C でコピーして、同じ会話に貼り付けてください。');
+ }
+};
+/*ORDER*/
+const players=Object.values(names);
+text('first',players.length===2?players[0]:players.join(' × '));
+text('second',players.length===2?players[1]:'');
+players.forEach((name,i)=>$('role').add(new Option('選手'+(i+1)+'　'+name,'self:'+(i+1))));
+$('role').add(new Option('記録者（出場していない）','observer'));
+$('role').add(new Option('取り込まずに確定だけ','none'));
+$('drafts').onclick=()=>{stop();$('settings').showModal()};
+$('complete').onclick=()=>reviewEnd(false);
+function choice(){
+ const role=$('role').value;
+ $('save').disabled=!role;
+ text('choiceNote',role==='none'?'登録用データは作りません。後からでも依頼できます。':
+  role?'Codexに登録用データの作成も依頼します。登録はアプリで行います。':'確定だけでも進められます。');
+}
+$('role').onchange=choice;
+function reviewEnd(importing){
+ stop();calc();
+ if(incomplete()||state.some(a=>a.errors.length)){
+  focusIssues('bad');message('矛盾を解消してください。途中の修正は下書きに残せます。',true);return
+ }
+ if(holds.size){focusIssues('hold');message('保留を解消してから確定してください。',true);return}
+ const date=$('started');
+ if(!date.validity.valid||!/^20\d\d-/.test(date.value)){
+  $('settings').showModal();date.focus();date.reportValidity();message('録画開始日時を確認してください',true);return
+ }
+ const d=patch();
+ text('parties',players.join(' × '));text('finalScore',$('summary').textContent);
+ const counts=structure();
+ text('reviewSummary',changeText(d.patches.length,counts)+'　／　確認済み '+checked.size+' / '+P.length);
+ text('pendingInfo',checked.size===P.length?'全ポイントを確認済みです。':
+  '未確認 '+(P.length-checked.size)+'点（要確認 '+attention().length+'点を含む）も、現在の判定で提出します。');
+ const lines=[];
+ if(Date.parse(d.started+'Z')!==Date.parse(c.started+'Z'))lines.push('録画開始　'+d.started);
+ for(const p of counts.deleted)lines.push('削除　元 #'+p.id+'　'+time(p.start)+'　'+names[p.winner]);
+ for(const p of counts.added)lines.push('追加　#'+p.id+'　'+time(p.start)+'　'+names[p.winner]+'　'+data.legend.result[p.result]+(p.memo?'　'+p.memo:''));
+ for(const {id,changes} of d.patches){
+  for(const [k,v] of Object.entries(changes)){
+   const show=x=>options[k]?.[x]||String(x|| (x===0?'0':'—'));
+   lines.push('#'+(refs.indexOf(id)+1)+' '+(schema[k]||'メモ')+'　'+show(orig[id-1][k])+' → '+show(v))
+  }
+ }
+ text('diff',lines.join('\n')||'判定の変更はありません。');
+ $('changeList').open=false;
+ if(importing&&$('role').value==='none')$('role').value='';
+ text('submitError','');choice();$('reviewDialog').showModal()
+}
+$('save').onclick=async()=>{
+ const role=$('role').value;if(!role||holds.size)return;
+ if(local)return submitLocal(role);
+ const raw=JSON.stringify({...patch(),delivery:role},null,2);
+ $('save').disabled=true;
+ try{
+  let receipt='';
+  try{
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+   receipt='PS-'+Array.from(new Uint8Array(bytes,0,12),v=>v.toString(16).padStart(2,'0')).join('');
+  }catch{}
+  if(!$('reviewDialog').open||raw!==JSON.stringify({...patch(),delivery:$('role').value},null,2))return;
+  if(new Blob([raw]).size>4*1024*1024)receipt='';
+  const filename='Playnsight-'+(receipt||data.source.slice(0,10)+'-修正')+'.json';
+  const task=role==='none'?'確定だけで終了して。':
+   (role==='observer'?'私は記録者です。':'私は選手'+role.split(':')[1]+'です。')+
+   'Playnsightへの登録用QRも作って。QRに収まらない場合は対応を確認してファイルで。';
+  const ref=receipt?'ポイント修正 '+receipt+' をダウンロードから読み込んで、':'添付したポイント修正を読み込んで、';
+  download(raw,filename);
+  text('instructions',receipt?'Macの「ダウンロード」への保存が終わったら、次の文を同じCodexの会話に貼り付けて送ります。':'保存したファイルを同じCodexの会話に添付し、次の文も送ってください。');
+  text('request',ref+'この試合に反映して。'+task);
+  text('fallback',(receipt?'保存先や名前を変えた場合はファイルも添付してください。 ':'')+filename);
+  text('nextStep',role==='none'?'Codexから確定版を受け取ってください。':
+    '確定後、Codexの案内に沿って必要な場合だけアプリの対応を確認します。最後にアプリで登録してください。');
+  text('copied','');message('保存を開始しました。Codexには未送信です');
+  $('reviewDialog').close();$('handoff').showModal()
+ }catch{ $('reviewDialog').close();message('書き出せません。下書き・設定から下書きを保存してください。',true) }
+ finally{choice()}
+};
+const r=data.rules;
+const tb=r.manual_end?'手動終了':r.tb_points+'点・'+(r.tb_win_by_two?'2点差':'先取');
+text('rules', [
+ r.match_format==='championGame'?'チャンピオンゲーム '+r.champion_start_score+'開始':
+ r.scoring_format==='tiebreakOnly'?'単独TB '+tb:[
+ r.games_per_set+'ゲーム'+(r.win_by_two?'2差':'先取'),
+ ({noAd:'ノーアド',advantage:'アドバンテージ',semiAd:'セミアド'})[r.deuce_rule],
+ r.tiebreak?(r.games_per_set-Number(!r.win_by_two))+'オールでTB '+tb:'TBなし',
+ r.session_mode==='timedSetSession'?'時間制':r.sets_to_win+'セット先取',
+ r.final_set_format==='normal'?'':'最終 '+r.final_set_format+' (2点差)'
+ ].filter(Boolean).join('・'), r.input_mode==='simple'?'簡易入力':'詳細入力',
+ ({normal:'',timeLimit:'時間終了',legacyManual:'手動終了',legacyInterrupted:'中断',retirement:'棄権',abandoned:'打ち切り'})[r.end_reason]].join(' / '));
+text('evidence','判定材料　'+c.evidence+'　/　'+data.source.slice(0,10));
+$('started').value=c.started||'';
+if(local){
+ if(local.draft){resume(local.draft);dirty=true;message('✓ 保存済みの内容を復元しました')}
+}else try{const d=localStorage.getItem(key);if(d){
+ const draft=JSON.parse(d);resume(draft);dirty=true;
+
+ text('message','ブラウザの下書きを復元しました');
+}}catch{text('message','仮保存を復元できません')}
+pick(idx);
+if(local?.completed)completed(local.completed);
+</script></html>

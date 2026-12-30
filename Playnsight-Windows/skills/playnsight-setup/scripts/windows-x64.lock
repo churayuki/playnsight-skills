@@ -1,0 +1,6 @@
+python.tar.gz 51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz
+node.zip 57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73 https://nodejs.org/dist/v24.19.0/node-v24.19.0-win-x64.zip
+ffmpeg.zip 60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip
+numpy-2.3.5-cp312-cp312-win_amd64.whl 86945f2ee6d10cdfd67bcb4069c1662dd711f7e2a4343db5cecec06b87cf31aa https://files.pythonhosted.org/packages/2d/57/8aeaf160312f7f489dea47ab61e430b5cb051f59a98ae68b7133ce8fa06a/numpy-2.3.5-cp312-cp312-win_amd64.whl
+pillow-12.1.1-cp312-cp312-win_amd64.whl 21329ec8c96c6e979cd0dfd29406c40c1d52521a90544463057d2aaa937d66a6 https://files.pythonhosted.org/packages/3d/17/688626d192d7261bbbf98846fc98995726bddc2c945344b65bec3a29d731/pillow-12.1.1-cp312-cp312-win_amd64.whl
+qrcode-8.3.1-py3-none-any.whl 2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905 https://files.pythonhosted.org/packages/cb/3b/1d8a6af6db744ba52478a23957c081691a16276bd81543abf99635b64ad1/qrcode-8.3.1-py3-none-any.whl

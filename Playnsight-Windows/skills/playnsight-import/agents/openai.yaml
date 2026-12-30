@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playnsight 試合登録"
+  short_description: "確認済みの試合から登録用QRを作り、アプリでの登録方法を案内する"
+  default_prompt: "$playnsight-import で確認済みの試合をアプリに登録する方法を教えて。"

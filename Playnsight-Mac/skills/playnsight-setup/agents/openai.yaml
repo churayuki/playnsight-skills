@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playnsight 初期設定"
+  short_description: "Macで動画解析に必要な道具をそろえて、テスト映像で確認します"
+  default_prompt: "$playnsight-setup で動画解析できるように準備して。"

@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全ショット検証 ｜ 移動距離と立ち位置</title>
+<style>
+*{box-sizing:border-box}body{background:#08191e;color:#eef6f3;font:15px/1.7 system-ui;margin:0}
+main{max-width:1050px;margin:auto;padding:26px 16px 48px}section,.cards>div{background:#102a31;padding:18px;border-radius:14px;border:1px solid #26434c;margin:12px 0}
+h1{font-size:clamp(22px,4vw,31px);margin:4px 0 12px}h2{font-size:19px;margin:0 0 10px}
+p,small{color:#b5cad1}p{margin:8px 0}strong,a,b{color:#8be8c9}
+nav,.cards{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cards>div{flex:1;min-width:182px}b{display:block;font-size:25px}select{color:inherit;background:#16363e;border:1px solid #49747b;border-radius:7px;padding:8px;font:inherit}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{white-space:nowrap;text-align:right;border-bottom:1px solid #315159;padding:9px}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#b5ccd1}.scroll{overflow:auto}.court{display:grid;grid-template-columns:310px 1fr;gap:20px;align-items:center}.court>div{min-width:0}svg{width:100%;max-height:370px}summary{cursor:pointer;color:#8be8c9}@media(max-width:720px){.court{display:block}.cards>div{margin:0;min-width:142px;padding:10px}.cards{margin:12px 0}section{padding:12px}td,th{padding:7px}body{font-size:14px}}
+</style>
+<main><strong>PLAYNSIGHT　/　全ショット検証</strong><h1>どこで打ち、どれだけ動いたか</h1>
+<nav><label>選手 <select id="player"></select></label><label>期間 <select id="period"><option value="">全セット</option></select></label><a href="shots.csv">全打球 CSV</a><a href="#quality">検証結果</a></nav>
+<div class="cards" id="cards"></div>
+<section><h2>打ったときの立ち位置</h2><div class="court"><div><svg id="court" viewBox="-6.8 -1 13.6 18.4"></svg></div><div><strong id="spots"></strong><p>足元を入力したサーブ以外の打球です。ネットを上にそろえ、左右は映像の向きを保ちます。緑はUE以外の打球、橙はUEです。</p><div class="scroll" id="zones"></div><p>位置は手入力の目安です。選んで確認した打球だけなので、この表のUE数から試合全体での得意・不得意は判断できません。</p></div></div></section>
+<section><h2>自分が動いた距離</h2><div id="travel" class="scroll"></div><p>有効サーブから最後の打点までを毎秒6コマで追跡。遮蔽、大きな座標の飛び、短い断片をつながずに集計しました。未追跡区間は補っていません。平滑化の範囲で値が変わるため、実際に走った距離とは差があります。</p></section>
+<section><h2>自分の打球後に相手が動いた距離</h2><div class="scroll" id="response"></div><p>打点から同じポイントの次の相手打点まで連続して追えた区間の中央値です。対象はサーブ以外。返球がなかった打球をゼロ距離には数えません。相手の戻りや元の位置、滞空時間にも左右され、ショットの効果だけを表す数値ではありません。</p></section>
+<section><h2>球種別の本数とUE</h2><div class="scroll" id="rates"></div><p>確認した球は回答を優先し、残りは事前推定です。UEは通常ミスで終わったポイントの最終打です。</p></section>
+<section id="quality"><h2>試合全体の検証結果</h2><p id="notice"></p><div class="scroll" id="eval"></div>
+<p>入力位置と打点前後1コマずつを含めた追跡座標の中央値を比較しました。位置のずれは距離の誤差とは別の指標です。</p><div id="errors" class="scroll"></div></section>
+</main><script>
+const data=/*DATA*/,rows=data.rows,Q=data.summary,$=x=>document.getElementById(x);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const tbl=(id,h,lines)=>$(id).innerHTML='<table><tr>'+h.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr>'+lines.map(line=>'<tr>'+line.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+const sum=(a,k)=>a.reduce((n,r)=>n+r[k],0),pct=(n,m)=>m?(100*n/m).toFixed(1)+'%':'—',med=a=>{if(!a.length)return '—';a.sort((x,y)=>x-y);return ((a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2).toFixed(2)};
+const card=(s,v,t)=>'<div>'+s+'<b>'+v+'</b><small>'+t+'</small></div>';
+for(const p of [...new Set([...Object.keys(data.names).filter(p=>p in Q.players),...Object.keys(Q.players)])])$('player').add(new Option(data.names?.[p]||p,p));
+for(const s of new Set(rows.map(r=>r.set)))$('period').add(new Option('第'+s+'セット',s));
+const sides={near:'手前',far:'奥'};
+function draw(){
+const test=r=>r.player===$('player').value&&(!$('period').value||r.set===Number($('period').value));
+const a=rows.filter(r=>test(r)&&r.shot>1), m=data.movement.filter(test),pos=a.filter(r=>r.position);
+const reply=a.filter(r=>r.reply),complete=reply.filter(r=>r.otherMeters!=null),used=sum(m,'used');
+$('cards').innerHTML=card('サーブ以外',a.length+' 打','足元入力 '+pos.length+' 打')+card('追跡区間の移動',used?sum(m,'meters').toFixed(1)+' m':'—','時間の追跡率 '+pct(used,sum(m,'ticks')))+card('相手の移動中央値',complete.length?med(complete.map(r=>r.otherMeters))+' m':'—','連続追跡 '+complete.length+' / '+reply.length+' 打');
+$('court').innerHTML='<rect x="-5.485" y="0" width="10.97" height="11.885" fill="#225758" stroke="#bbcfd0" stroke-width=".06"/><path d="M-4.115 0V11.885 M4.115 0V11.885 M-4.115 6.4H4.115 M0 0V6.4 M-6 0H6" stroke="#c2dfdc" stroke-width=".06" fill="none"/><text x="0" y="-.25" font-size=".65" text-anchor="middle" fill="white">ネット</text>'+pos.map(r=>'<circle cx="'+(r.position[0]*4.115)+'" cy="'+r.position[1]*11.885+'" r=".18" fill="'+(r.ue?'#ffa161':'#84f2cb')+'" stroke="#0c272c" stroke-width=".04"><title>P'+esc(r.id)+' '+esc(r.label)+'</title></circle>').join('');
+$('spots').textContent='入力済み '+pos.length+' 打';
+tbl('zones',['位置','打球','UE','相手移動の中央値 m','計測数'],['サービスライン以内','サービス線〜ベースライン','ベースライン後方'].map(z=>{const part=pos.filter(r=>r.zone===z),v=part.filter(r=>r.otherMeters!=null);return [z,part.length,sum(part,'ue'),med(v.map(r=>r.otherMeters)),v.length]}));
+tbl('travel',['撮影側','追跡秒','時間の追跡率','移動 m','平滑化を変えた場合 m'],Object.entries(sides).map(([k,n])=>{const z=m.filter(r=>r.side===k),u=sum(z,'used');return [n,(u/6).toFixed(1),pct(u,sum(z,'ticks')),u?sum(z,'meters').toFixed(1):'—',u?[sum(z,'strong').toFixed(1),sum(z,'weak').toFixed(1)].join(' 〜 '):'—']}));
+let resp=[],rates=[];
+for(const label of new Set(a.map(r=>r.label))){
+ const v=a.filter(r=>r.label===label),g=v.filter(r=>r.reply),c=g.filter(r=>r.otherMeters!=null);
+ if(g.length)resp.push([label,c.length+' / '+g.length,med(c.map(r=>r.otherMeters)),med(c.map(r=>r.elapsed))]);
+ rates.push([label,v.length,v.filter(r=>r.origin==='review').length,sum(v,'ue'),pct(sum(v,'ue'),v.length)])
+}
+tbl('response',['打ち方','連続追跡 / 返球あり','移動中央値 m','返球までの中央値 秒'],resp);
+tbl('rates',['打ち方','本数','確認済み','UE','UE率'],rates);
+}
+$('notice').textContent=(Q.replay?'既存の推定を再集計した動作確認です。新規動画の精度は未検証です。':'回答前に推定を保存しています。')+'全'+Q.total+'打中、確認済みは'+Q.count+'打です。サーブ以外で比較します。';
+tbl('eval',['項目','一致','推定あり','回答あり'],Object.entries({hand:'打球側',stroke:'打ち方',both:'両方',kind:'種類',bounce:'バウンド'}).map(([k,name])=>[name,...Q.all[k]]));
+tbl('errors',['撮影側','入力数','照合数','ずれの中央値 m','位置区分一致'],Object.entries(sides).map(([k,name])=>{const v=Q.offsets[k];return [name,v.positions,v.paired,v.median??'—',pct(v.zoneMatch,v.paired)]}));
+$('player').onchange=$('period').onchange=draw;draw();
+</script></html>
